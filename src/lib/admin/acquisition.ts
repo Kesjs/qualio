@@ -101,12 +101,12 @@ export function dailyLimit() {
   return Number.isFinite(value) && value >= 1 ? Math.min(Math.floor(value), 200) : 80
 }
 
-export const WARMUP_START_LIMIT = 25
-const WARMUP_STEPS: Array<[number, number]> = [[7, 25], [14, 40], [21, 60]]
+export const WARMUP_START_LIMIT = 30
+const WARMUP_STEPS: Array<[number, number]> = [[7, 30], [14, 40], [21, 60]]
 
 /**
- * Montée en charge automatique : 25/jour la 1re semaine, 40 la 2e, 60 la 3e, puis le plafond.
- * Si le taux de rebond des 30 derniers jours dépasse 5 % (20 envois minimum), on retombe à 25/jour.
+ * Montée en charge automatique : 30/jour la 1re semaine, 40 la 2e, 60 la 3e, puis le plafond.
+ * Si le taux de rebond des 30 derniers jours dépasse 5 % (20 envois minimum), on retombe à 30/jour.
  */
 export function rampedDailyLimit(input: { firstSentAt: string | null; recentSent: number; recentBounced: number; now?: number }) {
   const cap = dailyLimit()

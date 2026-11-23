@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { ArrowTopRightOnSquareIcon, CheckIcon, DocumentChartBarIcon, MagnifyingGlassIcon } from '@heroicons/react/20/solid'
-import { Badge, BTN_PRIMARY, BTN_SECONDARY, FIELD, FOCUS } from '@/components/admin/ui'
+import { Badge, BTN_PRIMARY, FIELD, FOCUS } from '@/components/admin/ui'
 import { BTN_SMALL, BTN_SMALL_ACCENT, CHECKBOX, postJson, type Notify } from '@/components/admin/acquisition-shared'
 import type { AppStoreApp } from '@/lib/admin/acquisition-reviews'
 
@@ -16,6 +16,14 @@ type BatchOutcome = {
   reportUrl?: string
   contactEmail?: string
 }
+
+const BATCH_PRESETS = [
+  { label: 'Fitness & muscu', query: 'fitness workout musculation' },
+  { label: 'Course & cardio', query: 'running course entrainement' },
+  { label: 'Nutrition & jeûne', query: 'calories nutrition jeune' },
+  { label: 'Productivité', query: 'productivité taches habitudes' },
+  { label: 'Finance & budget', query: 'budget comptabilité facturation' },
+] as const
 
 export function AcquisitionBatchAppStore({
   country,
@@ -31,21 +39,26 @@ export function AcquisitionBatchAppStore({
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState<10 | 20>(10)
   const [minRating, setMinRating] = useState('3.4')
-  const [maxRating, setMaxRating] = useState('4.4')
+  const [maxRating, setMaxRating] = useState('4.2')
+  const [minRatingCount, setMinRatingCount] = useState('50')
+  const [maxRatingCount, setMaxRatingCount] = useState('2500')
   const [searching, setSearching] = useState(false)
   const [apps, setApps] = useState<BatchApp[]>([])
   const [checkedIds, setCheckedIds] = useState<string[]>([])
   const [running, setRunning] = useState(false)
   const [outcomes, setOutcomes] = useState<Record<string, BatchOutcome>>({})
 
-  async function searchBatch(event?: React.FormEvent) {
+  async function searchBatch(event?: React.FormEvent, overrideQuery?: string) {
     event?.preventDefault()
-    const trimmed = query.trim()
+    const trimmed = (overrideQuery ?? query).trim()
     if (trimmed.length < 2) return
     setSearching(true)
     setApps([])
     setCheckedIds([])
     setOutcomes({})
+
+    const parsedMinCount = Math.max(0, Number(minRatingCount) || 0)
+    const parsedMaxCount = Number(maxRatingCount) > 0 ? Number(maxRatingCount) : undefined
 
     const { ok, data } = await postJson(
       '/api/admin/acquisition/app-search',
@@ -55,8 +68,9 @@ export function AcquisitionBatchAppStore({
         batch: true,
         limit,
         minRating: Number(minRating) || 3.4,
-        maxRating: Number(maxRating) || 4.4,
-        minRatingCount: 20,
+        maxRating: Number(maxRating) || 4.2,
+        minRatingCount: parsedMinCount,
+        maxRatingCount: parsedMaxCount,
       },
       20_000,
     )
@@ -66,7 +80,10 @@ export function AcquisitionBatchAppStore({
     setApps(found)
     setCheckedIds(found.map((a) => a.id))
     if (!found.length) {
-      notify('info', `Aucune app trouvée entre ${minRating} ★ et ${maxRating} ★ avec site éditeur pour « ${trimmed} ». Essaie un autre mot-clé.`)
+      notify(
+        'info',
+        `Aucune app trouvée (${minRating}–${maxRating} ★, ${parsedMinCount}${parsedMaxCount ? `–${parsedMaxCount}` : '+'} avis, site éditeur vérifié) pour « ${trimmed} ».`,
+      )
     }
   }
 
@@ -166,80 +183,134 @@ export function AcquisitionBatchAppStore({
 
   return (
     <div className="space-y-4">
-      <form onSubmit={searchBatch} className="grid gap-3 sm:grid-cols-[1fr_7.5rem_6.5rem_5.5rem_5.5rem_auto]">
-        <div>
-          <label htmlFor="batch-query" className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-zinc-300">
-            Secteur ou mot-clé App Store
-          </label>
-          <input
-            id="batch-query"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ex. facturation, livraison, notes de frais, comptabilité…"
-            className={FIELD}
-          />
-        </div>
-        <div>
-          <label htmlFor="batch-country" className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-zinc-300">
-            Boutique
-          </label>
-          <select id="batch-country" value={country} onChange={(e) => onCountryChange(e.target.value)} className={FIELD}>
-            <option value="fr">France (FR)</option>
-            <option value="be">Belgique (BE)</option>
-            <option value="ch">Suisse (CH)</option>
-            <option value="ca">Canada (CA)</option>
-            <option value="ci">Côte d’Ivoire (CI)</option>
-            <option value="sn">Sénégal (SN)</option>
-            <option value="ma">Maroc (MA)</option>
-            <option value="cm">Cameroun (CM)</option>
-            <option value="us">États-Unis (US)</option>
-            <option value="gb">Royaume-Uni (UK)</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="batch-limit" className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-zinc-300">
-            Volume
-          </label>
-          <select id="batch-limit" value={limit} onChange={(e) => setLimit(Number(e.target.value) as 10 | 20)} className={FIELD}>
-            <option value={10}>10 apps</option>
-            <option value={20}>20 apps</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="batch-min" className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-zinc-300">
-            Note min
-          </label>
-          <input
-            id="batch-min"
-            type="number"
-            step="0.1"
-            min="1"
-            max="5"
-            value={minRating}
-            onChange={(e) => setMinRating(e.target.value)}
-            className={`${FIELD} font-mono tabular-nums`}
-          />
-        </div>
-        <div>
-          <label htmlFor="batch-max" className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-zinc-300">
-            Note max
-          </label>
-          <input
-            id="batch-max"
-            type="number"
-            step="0.1"
-            min="1"
-            max="5"
-            value={maxRating}
-            onChange={(e) => setMaxRating(e.target.value)}
-            className={`${FIELD} font-mono tabular-nums`}
-          />
-        </div>
-        <div className="flex items-end">
-          <button type="submit" disabled={searching || running || query.trim().length < 2} className={`${BTN_SECONDARY} w-full sm:w-auto gap-2`}>
+      <form onSubmit={searchBatch} className="space-y-3 rounded-xl border border-gray-200/80 bg-gray-50/60 p-3.5 dark:border-white/[0.08] dark:bg-white/[0.02]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1">
+            <label htmlFor="batch-query" className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-zinc-300">
+              Secteur ou mot-clé App Store
+            </label>
+            <input
+              id="batch-query"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Ex. fitness workout, running, facturation, budget…"
+              className={FIELD}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={searching || running || query.trim().length < 2}
+            className={`${BTN_PRIMARY} shrink-0 gap-2 sm:w-auto`}
+          >
             <MagnifyingGlassIcon className="h-4 w-4 shrink-0" aria-hidden />
             {searching ? 'Recherche…' : 'Trouver les apps'}
           </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-medium text-gray-500 dark:text-zinc-400">Niches :</span>
+          {BATCH_PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              disabled={searching || running}
+              onClick={() => {
+                setQuery(preset.query)
+                void searchBatch(undefined, preset.query)
+              }}
+              className="rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:border-gray-900 hover:text-gray-950 disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#16181E] dark:text-zinc-300 dark:hover:border-white/30 dark:hover:text-white"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 border-t border-gray-200/70 pt-3 dark:border-white/[0.06] sm:grid-cols-3 lg:grid-cols-6">
+          <div>
+            <label htmlFor="batch-country" className="mb-1.5 block whitespace-nowrap text-xs font-semibold text-gray-700 dark:text-zinc-300">
+              Boutique
+            </label>
+            <select id="batch-country" value={country} onChange={(e) => onCountryChange(e.target.value)} className={FIELD}>
+              <option value="fr">France (FR)</option>
+              <option value="be">Belgique (BE)</option>
+              <option value="ch">Suisse (CH)</option>
+              <option value="ca">Canada (CA)</option>
+              <option value="ci">Côte d’Ivoire (CI)</option>
+              <option value="sn">Sénégal (SN)</option>
+              <option value="ma">Maroc (MA)</option>
+              <option value="cm">Cameroun (CM)</option>
+              <option value="us">États-Unis (US)</option>
+              <option value="gb">Royaume-Uni (UK)</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="batch-limit" className="mb-1.5 block whitespace-nowrap text-xs font-semibold text-gray-700 dark:text-zinc-300">
+              Volume
+            </label>
+            <select id="batch-limit" value={limit} onChange={(e) => setLimit(Number(e.target.value) as 10 | 20)} className={FIELD}>
+              <option value={10}>10 apps</option>
+              <option value={20}>20 apps</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="batch-min" className="mb-1.5 block whitespace-nowrap text-xs font-semibold text-gray-700 dark:text-zinc-300">
+              Note min
+            </label>
+            <input
+              id="batch-min"
+              type="number"
+              step="0.1"
+              min="1"
+              max="5"
+              value={minRating}
+              onChange={(e) => setMinRating(e.target.value)}
+              className={`${FIELD} font-mono tabular-nums`}
+            />
+          </div>
+          <div>
+            <label htmlFor="batch-max" className="mb-1.5 block whitespace-nowrap text-xs font-semibold text-gray-700 dark:text-zinc-300">
+              Note max
+            </label>
+            <input
+              id="batch-max"
+              type="number"
+              step="0.1"
+              min="1"
+              max="5"
+              value={maxRating}
+              onChange={(e) => setMaxRating(e.target.value)}
+              className={`${FIELD} font-mono tabular-nums`}
+            />
+          </div>
+          <div>
+            <label htmlFor="batch-min-count" className="mb-1.5 block whitespace-nowrap text-xs font-semibold text-gray-700 dark:text-zinc-300">
+              Avis min
+            </label>
+            <input
+              id="batch-min-count"
+              type="number"
+              step="10"
+              min="0"
+              value={minRatingCount}
+              onChange={(e) => setMinRatingCount(e.target.value)}
+              className={`${FIELD} font-mono tabular-nums`}
+            />
+          </div>
+          <div>
+            <label htmlFor="batch-max-count" className="mb-1.5 block whitespace-nowrap text-xs font-semibold text-gray-700 dark:text-zinc-300">
+              Avis max
+            </label>
+            <input
+              id="batch-max-count"
+              type="number"
+              step="100"
+              min="0"
+              placeholder="Illimité"
+              value={maxRatingCount}
+              onChange={(e) => setMaxRatingCount(e.target.value)}
+              className={`${FIELD} font-mono tabular-nums`}
+            />
+          </div>
         </div>
       </form>
 
@@ -290,7 +361,7 @@ export function AcquisitionBatchAppStore({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-gray-900 dark:text-[#eeeeee]">{app.name}</span>
                       <span className="block truncate font-mono text-[11px] text-gray-500 dark:text-zinc-400">
-                        {app.rating} ★ · {(app.ratingCount ?? 0).toLocaleString('fr-FR')} notes · {app.publisherDomain}
+                        {app.rating} ★ · {(app.ratingCount ?? 0).toLocaleString('fr-FR')} notes{app.genre ? ` · ${app.genre}` : ''} · {app.publisherDomain}
                       </span>
                     </span>
                   </label>

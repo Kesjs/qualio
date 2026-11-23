@@ -17,6 +17,7 @@ export type AppStoreApp = {
   ratingCount: number | null
   url: string
   sellerUrl: string | null
+  genre?: string | null
 }
 
 const UA = 'Mozilla/5.0 (compatible; QualioBot/1.0; +https://tryqualio.pro)'
@@ -66,6 +67,7 @@ export async function searchAppStore(term: string, country = 'fr', limit = 6): P
       ratingCount: typeof item.userRatingCount === 'number' ? item.userRatingCount : null,
       url: String(item.trackViewUrl ?? `https://apps.apple.com/${cc}/app/id${item.trackId}`),
       sellerUrl: item.sellerUrl ?? null,
+      genre: item.primaryGenreName ? String(item.primaryGenreName) : null,
     }))
 }
 
@@ -73,6 +75,7 @@ export type AppBatchFilterOptions = {
   minRating?: number
   maxRating?: number
   minRatingCount?: number
+  maxRatingCount?: number
   requirePublisherDomain?: boolean
   limit?: number
 }
@@ -90,6 +93,7 @@ export function filterAppStoreBatch(
   const minRating = options.minRating ?? 3.4
   const maxRating = options.maxRating ?? 4.4
   const minRatingCount = options.minRatingCount ?? 20
+  const maxRatingCount = options.maxRatingCount ?? null
   const requireDomain = options.requirePublisherDomain ?? true
   const limit = Math.min(Math.max(Math.floor(options.limit ?? 20), 1), 50)
   const seenDomains = new Set<string>()
@@ -98,6 +102,7 @@ export function filterAppStoreBatch(
   for (const app of apps) {
     if (app.rating == null || app.rating < minRating || app.rating > maxRating) continue
     if ((app.ratingCount ?? 0) < minRatingCount) continue
+    if (maxRatingCount !== null && (app.ratingCount ?? 0) > maxRatingCount) continue
     const domain = cleanDomain(app.sellerUrl)
     if (requireDomain && !domain) continue
     if (domain) {

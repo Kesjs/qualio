@@ -12,6 +12,7 @@ export async function POST(request: Request) {
     minRating?: number
     maxRating?: number
     minRatingCount?: number
+    maxRatingCount?: number
   }
   const query = String(body.query ?? '').trim()
   if (query.length < 2) return NextResponse.json({ error: 'Indique le nom de l’app ou colle son lien App Store.' }, { status: 400 })
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
         minRating: typeof body.minRating === 'number' ? body.minRating : 3.4,
         maxRating: typeof body.maxRating === 'number' ? body.maxRating : 4.4,
         minRatingCount: typeof body.minRatingCount === 'number' ? body.minRatingCount : 20,
+        maxRatingCount: typeof body.maxRatingCount === 'number' && body.maxRatingCount > 0 ? body.maxRatingCount : undefined,
         requirePublisherDomain: true,
         limit: typeof body.limit === 'number' ? body.limit : 20,
       })
