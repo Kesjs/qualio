@@ -7,9 +7,9 @@ const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains-mono" });
 
 const siteUrl = "https://tryqualio.pro";
-const siteTitle = "Qualio — Transformer les avis clients en décisions";
+const siteTitle = "Qualio — Sachez quoi corriger en premier à partir de vos vrais avis";
 const siteDescription =
-  "Qualio rassemble vos avis clients, repère les thèmes qui reviennent avec les avis à l’appui, et vous dit quoi améliorer en premier.";
+  "Importez vos avis existants (App Store, CSV, avis collés) ou collectez-les en continu avec notre widget. Qualio extrait vos priorités produit avec les citations à l’appui.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     siteName: "Qualio",
     locale: "fr_FR",
     type: "website",
-    images: [{ url: "/social/qualio-og.png", width: 1200, height: 630, alt: "Qualio — des clients plus satisfaits grâce à leurs propres avis" }],
+    images: [{ url: "/social/qualio-og.png", width: 1200, height: 630, alt: "Qualio — Sachez quoi corriger en premier à partir de vos vrais avis" }],
   },
   twitter: {
     card: "summary_large_image",

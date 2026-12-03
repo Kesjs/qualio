@@ -1,9 +1,9 @@
 /** Textes de la landing (document de lancement V1, chapitre 4). Rien ici qui ne soit branché. */
 
-export const REASSURANCE = ['Prêt en quelques minutes', 'Dès 3 avis', 'Chaque conseil est sourcé', 'CSV, widget ou manuel', 'Sans carte bancaire']
+export const REASSURANCE = ['Prêt en quelques minutes', 'Dès 3 avis', 'App Store, CSV, avis collés ou widget', 'Chaque conseil est sourcé', 'Sans carte bancaire']
 
 export const PROBLEMS = [
-  ['Éparpillés', 'Un CSV ici, un message là, un commentaire dans un outil de support. Personne n’a la vue d’ensemble.'],
+  ['Éparpillés', 'Un CSV ici, des avis App Store ou Google là, un message dans le support. Personne n’a la vue d’ensemble.'],
   ['Trop longs à lire', 'Relire des centaines d’avis à la main prend des heures, alors on se fie aux trois derniers.'],
   ['Sans preuve', 'Une conclusion sans les avis qui la soutiennent ne convainc personne en réunion.'],
 ] as const
@@ -11,48 +11,48 @@ export const PROBLEMS = [
 export const STEPS = [
   {
     n: '01',
-    tag: 'Import',
-    title: 'Importez vos avis existants.',
-    body: 'Un fichier CSV suffit. Chaque avis garde sa date, sa source et son contexte, pour que l’historique serve dès le premier jour.',
+    tag: 'Avis existants',
+    title: 'Importez ou collez vos avis existants.',
+    body: 'App Store iOS, export CSV ou simple copier-coller depuis Google, Trustpilot ou votre support : l’historique est classé dès la première minute.',
   },
   {
     n: '02',
-    tag: 'Collecte',
-    title: 'Recueillez les prochains avis directement sur votre site.',
-    body: 'Copiez un script, placez-le dans votre site. Vos clients donnent leur avis dans leur parcours, et il arrive dans le même espace.',
+    tag: 'Collecte continue',
+    title: 'Posez le widget sur votre site ou app (optionnel).',
+    body: 'Copiez un script léger. Vos utilisateurs laissent leur retour sans quitter leur parcours, et il arrive directement dans le même espace.',
   },
   {
     n: '03',
-    tag: 'Synthèse',
-    title: 'Repérez ce qui revient, avec les avis à l’appui.',
-    body: 'Qualio regroupe les thèmes récurrents et montre, pour chacun, les avis qui le justifient et leur nombre.',
+    tag: 'Synthèse IA',
+    title: 'Repérez ce qui revient, avec les citations à l’appui.',
+    body: 'Qualio regroupe les thèmes récurrents et affiche, pour chaque priorité, le nombre exact d’avis concernés et les verbatims qui la prouvent.',
   },
   {
     n: '04',
-    tag: 'Décision',
-    title: 'Votre équipe accepte, reporte ou écarte chaque recommandation.',
-    body: 'Rien n’est appliqué automatiquement. Votre équipe accepte, reporte ou écarte la piste, puis suit ce qui évolue.',
+    tag: 'Décision & suivi',
+    title: 'Votre équipe décide et suit l’effet dans le temps.',
+    body: 'Rien n’est appliqué automatiquement : vous acceptez, reportez ou écartez chaque piste, puis suivez l’évolution des retours après vos correctifs.',
   },
 ] as const
 
 export const AUDIENCES = [
   {
-    tag: 'Équipes produit',
-    title: 'Les retours deviennent des décisions.',
-    body: 'Import CSV, widget ou ajout manuel : Qualio réunit vos avis dans un espace classé par thème, pour que la réunion produit parte de faits.',
-    chips: ['Import CSV', 'Widget', 'Ajout manuel'],
-  },
-  {
-    tag: 'Agences et freelances',
-    title: 'Un projet par client.',
-    body: 'Chaque client a son espace avec ses sources, ses avis et ses recommandations. Vous voyez d’un coup d’œil ce qui remonte, projet par projet.',
-    chips: ['Un espace par client', 'Sources', 'Recommandations'],
+    tag: 'SaaS, apps & produit',
+    title: 'Vos avis dictent la prochaine priorité.',
+    body: 'Avis App Store, CSV support ou widget in-app : réunissez tous vos retours pour savoir quoi corriger en premier, citations clients à l’appui.',
+    chips: ['App Store & CSV', 'Widget in-app', 'Priorités hebdo'],
   },
   {
     tag: 'Boutiques en ligne',
     title: 'Voyez la friction avant qu’elle ne coûte des ventes.',
-    body: 'Livraison, paiement, retours : repérez les sujets qui reviennent dans les avis et traitez d’abord ceux qui touchent le plus de clients.',
-    chips: ['Livraison', 'Paiement', 'Retours'],
+    body: 'Livraison, paiement, retours : collez vos avis existants ou posez le widget pour traiter d’abord les sujets qui bloquent le plus de clients.',
+    chips: ['Avis collés & CSV', 'Widget site', 'Suivi des frictions'],
+  },
+  {
+    tag: 'Agences et freelances',
+    title: 'Un espace clair par client.',
+    body: 'Chaque client a son projet avec ses sources, ses synthèses et un rapport partageable par lien pour montrer ce qui remonte et ce qui progresse.',
+    chips: ['Multi-projets', 'Rapport client', 'Recommandations'],
   },
 ] as const
 

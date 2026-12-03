@@ -7,7 +7,7 @@ import { StepsFull } from '@/components/landing/StepsFull'
 
 export const metadata: Metadata = {
   title: 'Produit — Qualio',
-  description: 'Importez vos avis, repérez ce qui revient avec les avis à l’appui, puis décidez : Qualio transforme vos avis clients en recommandations sourcées.',
+  description: 'Importez vos avis (App Store, CSV, avis collés) ou collectez-les via le widget : Qualio extrait vos priorités produit avec les citations à l’appui.',
 }
 
 export default function ProduitPage() {
@@ -18,7 +18,7 @@ export default function ProduitPage() {
           <Eyebrow>Produit</Eyebrow>
           <h1 className={`mx-auto mt-5 max-w-4xl ${H2}`}>De vos avis à la prochaine action, en quatre étapes.</h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:text-lg" style={{ color: MUTED }}>
-            Qualio lit vos avis clients avec une IA, regroupe ce qui revient et cite les avis qui justifient chaque conseil. Vous décidez.
+            Importez vos avis existants ou collectez les prochains avec le widget. Qualio analyse tout par IA, cite les verbatims exacts à l’appui et suit vos décisions.
           </p>
         </Reveal>
       </section>

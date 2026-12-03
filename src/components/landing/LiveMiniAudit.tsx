@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Lock, Search, Sparkles, Star } from 'lucide-react'
-import { APP_STORE_COUNTRIES, type AppStoreApp } from '@/lib/admin/acquisition-reviews'
+import { ArrowRight, ClipboardPaste, Lock, Search, Smartphone, Sparkles, Star } from 'lucide-react'
+import { analyzePastedReviews, APP_STORE_COUNTRIES, type AppStoreApp } from '@/lib/admin/acquisition-reviews'
 import { REPORT_MIN_REVIEWS, type ReportProblem } from '@/lib/admin/acquisition-report'
 import { Select } from '@/components/dashboard/Select'
 import {
@@ -38,21 +38,35 @@ type MiniAuditResult = {
 
 const SAMPLE_APPS = ['Qonto', 'Doctolib', 'Pennylane'] as const
 
+const SAMPLE_PASTED_REVIEWS = [
+  '2/5\nImpossible de retrouver ma facture du mois dernier depuis le menu compte, obligé d’écrire au support à chaque fois.',
+  '3/5\nLe produit est clair, mais la page de facturation est introuvable sur mobile.',
+  '2/5\nPaiement par carte refusé deux fois de suite sans message d’erreur clair, j’ai failli abandonner ma commande.',
+  '5/5\nSupport très réactif quand on les contacte, dommage qu’il faille chercher les factures si longtemps.',
+  '2/5\nExport CSV introuvable dans les réglages, il faut tout copier à la main.',
+].join('\n\n')
+
 const COUNTRY_OPTIONS = APP_STORE_COUNTRIES.map((c) => ({
   value: c.code,
   label: `${c.label} (${c.code.toUpperCase()})`,
 }))
 
 export function LiveMiniAudit() {
+  const [mode, setMode] = useState<'app_store' | 'pasted'>('app_store')
   const [country, setCountry] = useState('fr')
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [apps, setApps] = useState<AppStoreApp[]>([])
 
+  const [subjectName, setSubjectName] = useState('')
+  const [pastedText, setPastedText] = useState('')
+
   const [analyzing, setAnalyzing] = useState(false)
   const [analyzingLabel, setAnalyzingLabel] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<MiniAuditResult | null>(null)
+
+  const pastedAnalysis = useMemo(() => analyzePastedReviews(pastedText), [pastedText])
 
   async function searchIos(searchTerm: string) {
     const trimmed = searchTerm.trim()
@@ -114,6 +128,42 @@ export function LiveMiniAudit() {
     }
   }
 
+  async function onSubmitPasted(event: FormEvent) {
+    event.preventDefault()
+    if (pastedAnalysis.reviews.length < REPORT_MIN_REVIEWS) {
+      setError(`Collez au moins ${REPORT_MIN_REVIEWS} avis séparés par une ligne vide (${pastedAnalysis.reviews.length} détecté${pastedAnalysis.reviews.length > 1 ? 's' : ''}).`)
+      return
+    }
+    const label = subjectName.trim() || 'Mon produit'
+    setError(null)
+    setResult(null)
+    setAnalyzing(true)
+    setAnalyzingLabel(`Analyse de ${pastedAnalysis.reviews.length} avis pour ${label}…`)
+    try {
+      const response = await fetch('/api/public/mini-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'pasted',
+          subjectName: label,
+          text: pastedText,
+        }),
+      })
+      const body = (await response.json().catch(() => ({}))) as MiniAuditResult & { error?: string }
+      if (!response.ok) throw new Error(body.error ?? 'L’analyse n’a pas pu aboutir.')
+      setResult(body)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'L’analyse n’a pas pu aboutir.')
+    } finally {
+      setAnalyzing(false)
+    }
+  }
+
+  function switchMode(next: 'app_store' | 'pasted') {
+    setMode(next)
+    setError(null)
+  }
+
   const unlockHref = result?.token
     ? `${SIGNUP}&utm_source=mini_audit&redirectTo=${encodeURIComponent(`/onboarding?report=${result.token}`)}`
     : `${SIGNUP}&utm_source=mini_audit`
@@ -128,121 +178,212 @@ export function LiveMiniAudit() {
           Voyez le <UnderlineWord>problème n° 1</UnderlineWord> qui ressort de vos vrais avis.
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed" style={{ color: MUTED }}>
-          Indiquez une application iOS : Qualio extrait immédiatement la friction principale, les verbatims qui la prouvent et l’action produit recommandée.
+          Recherchez une app iOS sur l’App Store ou collez vos propres avis (Google, Trustpilot, support…) : Qualio extrait immédiatement la friction principale, les verbatims qui la prouvent et l’action recommandée.
         </p>
       </Reveal>
 
       <Reveal delay={0.06} variant="focus" className="mx-auto mt-10 max-w-4xl">
         <div className={`border bg-white p-5 sm:p-8 ${R_CARD}`} style={{ borderColor: LINE }}>
-          {/* En-tête de l’aperçu */}
+          {/* Sélecteur de source : App Store iOS ou avis collés */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style={{ borderColor: LINE }}>
-            <span className="inline-flex items-center gap-2 text-xs font-semibold" style={{ color: INK }}>
-              <span className="h-2 w-2 rounded-full" style={{ background: ACCENT }} />
-              Application iOS (App Store)
-            </span>
+            <div className="inline-flex flex-wrap gap-1.5" role="tablist" aria-label="Source des avis à tester">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'app_store'}
+                onClick={() => switchMode('app_store')}
+                className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs font-semibold transition ${R_BUTTON} ${FOCUS}`}
+                style={
+                  mode === 'app_store'
+                    ? { borderColor: '#f8c9ad', background: ACCENT_SOFT, color: ACCENT_INK }
+                    : { borderColor: LINE, background: '#fff', color: MUTED }
+                }
+              >
+                <Smartphone size={14} aria-hidden="true" />
+                App Store iOS
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'pasted'}
+                onClick={() => switchMode('pasted')}
+                className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs font-semibold transition ${R_BUTTON} ${FOCUS}`}
+                style={
+                  mode === 'pasted'
+                    ? { borderColor: '#f8c9ad', background: ACCENT_SOFT, color: ACCENT_INK }
+                    : { borderColor: LINE, background: '#fff', color: MUTED }
+                }
+              >
+                <ClipboardPaste size={14} aria-hidden="true" />
+                Coller des avis (Google, Trustpilot, support…)
+              </button>
+            </div>
             <span className="font-mono text-xs tabular-nums" style={{ color: MUTED }}>
               Gratuit · résultat en ~10 s
             </span>
           </div>
 
-          {/* Recherche App Store */}
-          <div className="mt-5 space-y-4">
-            <form onSubmit={onSubmitSearch} className="flex flex-col gap-2.5 sm:flex-row">
-              <Select
-                tone="light"
-                label="Pays de l’App Store"
-                value={country}
-                onChange={setCountry}
-                options={COUNTRY_OPTIONS}
-                disabled={searching || analyzing}
-                className="w-full sm:w-48 sm:shrink-0"
-                buttonClassName={`!h-11 !text-sm font-medium !border-[#e6e6ea] !text-[#0b0b0c] hover:!border-[#0b0b0c] ${R_BUTTON}`}
-                listClassName="!min-w-[210px] !border-[#e6e6ea] !shadow-xl !shadow-black/10"
-              />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Nom de votre app iOS ou lien apps.apple.com…"
-                className={`h-11 flex-1 border bg-white px-3.5 text-sm outline-none transition focus:border-[#0b0b0c] ${R_BUTTON} ${FOCUS}`}
-                style={{ borderColor: LINE, color: INK }}
-              />
-              <button
-                type="submit"
-                disabled={searching || analyzing}
-                className={`inline-flex h-11 items-center justify-center gap-2 px-5 text-sm font-semibold text-white transition hover:bg-[#a8370a] disabled:opacity-50 ${R_BUTTON} ${FOCUS}`}
-                style={{ background: ACCENT_INK }}
-              >
-                <Search size={15} aria-hidden="true" />
-                {searching ? 'Recherche…' : 'Chercher'}
-              </button>
-            </form>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: MUTED }}>
-              <span>Pas d’app sous la main ? Tester sur :</span>
-              {SAMPLE_APPS.map((sample) => (
-                <button
-                  key={sample}
-                  type="button"
+          {mode === 'app_store' ? (
+            /* Recherche App Store */
+            <div className="mt-5 space-y-4">
+              <form onSubmit={onSubmitSearch} className="flex flex-col gap-2.5 sm:flex-row">
+                <Select
+                  tone="light"
+                  label="Pays de l’App Store"
+                  value={country}
+                  onChange={setCountry}
+                  options={COUNTRY_OPTIONS}
                   disabled={searching || analyzing}
+                  className="w-full sm:w-48 sm:shrink-0"
+                  buttonClassName={`!h-11 !text-sm font-medium !border-[#e6e6ea] !text-[#0b0b0c] hover:!border-[#0b0b0c] ${R_BUTTON}`}
+                  listClassName="!min-w-[210px] !border-[#e6e6ea] !shadow-xl !shadow-black/10"
+                />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Nom de votre app iOS ou lien apps.apple.com…"
+                  className={`h-11 flex-1 border bg-white px-3.5 text-sm outline-none transition focus:border-[#0b0b0c] ${R_BUTTON} ${FOCUS}`}
+                  style={{ borderColor: LINE, color: INK }}
+                />
+                <button
+                  type="submit"
+                  disabled={searching || analyzing}
+                  className={`inline-flex h-11 items-center justify-center gap-2 px-5 text-sm font-semibold text-white transition hover:bg-[#a8370a] disabled:opacity-50 ${R_BUTTON} ${FOCUS}`}
+                  style={{ background: ACCENT_INK }}
+                >
+                  <Search size={15} aria-hidden="true" />
+                  {searching ? 'Recherche…' : 'Chercher'}
+                </button>
+              </form>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: MUTED }}>
+                <span>Pas d’app sous la main ? Tester sur :</span>
+                {SAMPLE_APPS.map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    disabled={searching || analyzing}
+                    onClick={() => {
+                      setQuery(sample)
+                      void searchIos(sample)
+                    }}
+                    className={`border bg-white px-2.5 py-1 font-medium transition hover:border-[#0b0b0c] disabled:opacity-50 ${R_CHIP} ${FOCUS}`}
+                    style={{ borderColor: LINE, color: INK }}
+                  >
+                    {sample}
+                  </button>
+                ))}
+              </div>
+
+              {apps.length > 0 && !analyzing && (
+                <ul className="divide-y rounded-xl border" style={{ borderColor: LINE }}>
+                  {apps.map((app) => (
+                    <li
+                      key={app.id}
+                      className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                      style={{ borderColor: LINE }}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        {app.icon ? (
+                          <img src={app.icon} alt="" className="h-10 w-10 shrink-0 rounded-xl border" style={{ borderColor: LINE }} />
+                        ) : (
+                          <span className="h-10 w-10 shrink-0 rounded-xl" style={{ background: SOFT }} />
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold" style={{ color: INK }}>
+                            {app.name}
+                          </p>
+                          <p className="flex flex-wrap items-center gap-2 text-xs" style={{ color: MUTED }}>
+                            <span className="truncate">{app.seller}</span>
+                            {app.rating != null && (
+                              <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                                <Star size={12} fill={ACCENT} color={ACCENT} aria-hidden="true" />
+                                {app.rating.toFixed(1)}
+                              </span>
+                            )}
+                            {app.ratingCount != null && (
+                              <span className="font-mono tabular-nums">{app.ratingCount.toLocaleString('fr-FR')} notes</span>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void runAppAudit(app)}
+                        disabled={analyzing}
+                        className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 px-4 text-xs font-semibold text-white transition hover:bg-[#27272a] disabled:opacity-50 ${R_BUTTON} ${FOCUS}`}
+                        style={{ background: INK }}
+                      >
+                        <Sparkles size={14} aria-hidden="true" />
+                        Analyser les avis récents
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            /* Avis collés depuis Google, Trustpilot, support ou tout autre canal */
+            <form onSubmit={onSubmitPasted} className="mt-5 space-y-3.5">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <input
+                  value={subjectName}
+                  onChange={(e) => setSubjectName(e.target.value)}
+                  placeholder="Nom de votre produit, boutique ou site (optionnel)"
+                  maxLength={100}
+                  disabled={analyzing}
+                  className={`h-11 flex-1 border bg-white px-3.5 text-sm outline-none transition focus:border-[#0b0b0c] ${R_BUTTON} ${FOCUS}`}
+                  style={{ borderColor: LINE, color: INK }}
+                />
+                <button
+                  type="button"
+                  disabled={analyzing}
                   onClick={() => {
-                    setQuery(sample)
-                    void searchIos(sample)
+                    setSubjectName('Boutique Exemple')
+                    setPastedText(SAMPLE_PASTED_REVIEWS)
+                    setError(null)
                   }}
-                  className={`border bg-white px-2.5 py-1 font-medium transition hover:border-[#0b0b0c] disabled:opacity-50 ${R_CHIP} ${FOCUS}`}
+                  className={`h-11 shrink-0 border bg-white px-4 text-xs font-semibold transition hover:border-[#0b0b0c] disabled:opacity-50 ${R_BUTTON} ${FOCUS}`}
                   style={{ borderColor: LINE, color: INK }}
                 >
-                  {sample}
+                  Pré-remplir un exemple
                 </button>
-              ))}
-            </div>
+              </div>
 
-            {apps.length > 0 && !analyzing && (
-              <ul className="divide-y rounded-xl border" style={{ borderColor: LINE }}>
-                {apps.map((app) => (
-                  <li
-                    key={app.id}
-                    className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between"
-                    style={{ borderColor: LINE }}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      {app.icon ? (
-                        <img src={app.icon} alt="" className="h-10 w-10 shrink-0 rounded-xl border" style={{ borderColor: LINE }} />
-                      ) : (
-                        <span className="h-10 w-10 shrink-0 rounded-xl" style={{ background: SOFT }} />
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold" style={{ color: INK }}>
-                          {app.name}
-                        </p>
-                        <p className="flex flex-wrap items-center gap-2 text-xs" style={{ color: MUTED }}>
-                          <span className="truncate">{app.seller}</span>
-                          {app.rating != null && (
-                            <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                              <Star size={12} fill={ACCENT} color={ACCENT} aria-hidden="true" />
-                              {app.rating.toFixed(1)}
-                            </span>
-                          )}
-                          {app.ratingCount != null && (
-                            <span className="font-mono tabular-nums">{app.ratingCount.toLocaleString('fr-FR')} notes</span>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void runAppAudit(app)}
-                      disabled={analyzing}
-                      className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 px-4 text-xs font-semibold text-white transition hover:bg-[#27272a] disabled:opacity-50 ${R_BUTTON} ${FOCUS}`}
-                      style={{ background: INK }}
-                    >
-                      <Sparkles size={14} aria-hidden="true" />
-                      Analyser les avis récents
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+              <textarea
+                value={pastedText}
+                onChange={(e) => setPastedText(e.target.value)}
+                rows={6}
+                disabled={analyzing}
+                placeholder={'Collez au moins 3 avis séparés par une ligne vide (avec ou sans note « 2/5 »).\n\nExemple :\n2/5\nImpossible de retrouver mes factures dans l’espace client.\n\n4/5\nTrès utile au quotidien, mais l’export CSV manque.'}
+                className={`w-full border bg-white p-3.5 text-sm leading-relaxed outline-none transition focus:border-[#0b0b0c] ${R_BUTTON} ${FOCUS}`}
+                style={{ borderColor: LINE, color: INK }}
+              />
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs" style={{ color: MUTED }}>
+                  {pastedAnalysis.reviews.length > 0 ? (
+                    <>
+                      <strong style={{ color: INK }}>{pastedAnalysis.reviews.length}</strong> avis détecté{pastedAnalysis.reviews.length > 1 ? 's' : ''}
+                      {pastedAnalysis.reviews.length < REPORT_MIN_REVIEWS && ` (minimum ${REPORT_MIN_REVIEWS})`}
+                      {pastedAnalysis.ignoredShortCount > 0 && ` · ${pastedAnalysis.ignoredShortCount} trop court${pastedAnalysis.ignoredShortCount > 1 ? 's' : ''} ignoré${pastedAnalysis.ignoredShortCount > 1 ? 's' : ''}`}
+                    </>
+                  ) : (
+                    `Séparez chaque avis par une ligne vide (minimum ${REPORT_MIN_REVIEWS} avis).`
+                  )}
+                </p>
+                <button
+                  type="submit"
+                  disabled={analyzing}
+                  className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 px-5 text-sm font-semibold text-white transition hover:bg-[#a8370a] disabled:opacity-50 ${R_BUTTON} ${FOCUS}`}
+                  style={{ background: ACCENT_INK }}
+                >
+                  <Sparkles size={15} aria-hidden="true" />
+                  Analyser ces avis
+                </button>
+              </div>
+            </form>
+          )}
 
           {/* Erreur éventuelle */}
           {error && (

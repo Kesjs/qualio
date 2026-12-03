@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import { ArrowRight, Check, Quote } from 'lucide-react'
-import { ACCENT, ACCENT_INK, H2, INK, LINE, MUTED, R_CARD, SIGNUP } from './tokens'
+import { ACCENT, ACCENT_INK, ACCENT_SOFT, H2, INK, LINE, MUTED, R_CARD, SIGNUP } from './tokens'
 import { REASSURANCE, STEPS, TESTIMONIALS } from './content'
-import { MoreLink, PrimaryButton, Reveal, SecondaryButton, Section, UnderlineWord } from './primitives'
+import { Eyebrow, MoreLink, PrimaryButton, Reveal, SecondaryButton, Section, UnderlineWord } from './primitives'
 import { SiteShell } from './SiteShell'
 import { AudienceCards, BetaBand, ComparisonTable, DecisionLoopSection, FaqSection, FinalCta, ProblemSection, ReportsSection, TrendSection } from './sections'
 import { DecisionAnimation } from './StepDemos'
@@ -61,32 +61,44 @@ export function LightLanding() {
         <div className="lp-hero flex min-h-[min(calc(100svh-4.5rem-7rem),46rem)] flex-col items-center justify-center py-12">
           <HeroFloaters />
           <div className="w-full">
+            <div className="hs-rise-now mb-5 flex justify-center" style={{ ['--d' as string]: '0.05s' }}>
+              <Eyebrow>Analyse d’avis clients &amp; retours produit</Eyebrow>
+            </div>
             <HeroHeadline />
             <p className="hs-rise-now mx-auto mt-7 max-w-2xl text-base leading-relaxed sm:text-lg" style={{ color: MUTED, ['--d' as string]: '0.75s' }}>
-              Fini de relire des centaines d’avis à la main. Qualio repère ce qui revient, vous dit quoi améliorer en premier, et vous suivez l’effet sur vos prochains avis.
+              Importez vos avis existants (App Store, CSV, avis collés) ou installez notre widget pour les collecter en continu. Qualio classe vos retours par thème, rédige vos priorités de la semaine avec les citations exactes à l’appui, et suit l’effet de vos décisions.
             </p>
             <div className="hs-rise-now mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ ['--d' as string]: '0.9s' }}>
-              <PrimaryButton href={SIGNUP}>Commencer</PrimaryButton>
+              <PrimaryButton href={SIGNUP}>Analyser mes avis gratuitement</PrimaryButton>
               <SecondaryButton href="#mini-audit">Tester sur mes avis en direct</SecondaryButton>
             </div>
             <p className="hs-rise-now mt-4 flex flex-wrap items-center justify-center gap-1.5 text-xs font-medium" style={{ color: MUTED, ['--d' as string]: '1s' }}>
               <Check size={14} className="text-emerald-600" aria-hidden="true" />
               <span>Sans carte bancaire</span>
               <span aria-hidden="true">·</span>
-              <span>50 avis analysés gratuitement</span>
+              <span>50 avis offerts</span>
               <span aria-hidden="true">·</span>
               <button
                 type="button"
                 onClick={() => setDemoOpen(true)}
                 className="font-semibold underline underline-offset-2 hover:text-[#0b0b0c]"
               >
-                Voir le widget en démo
+                Essayer le widget sur un site
               </button>
             </p>
-            <div className="hs-rise-now mt-6 flex flex-wrap items-center justify-center gap-2 text-xs" style={{ color: MUTED, ['--d' as string]: '1.1s' }}>
-              {['App Store & avis collés', 'Import CSV', 'Widget sur votre site', 'Recommandations sourcées'].map((x) => (
-                <span key={x} className="rounded-md border bg-white px-2.5 py-1" style={{ borderColor: LINE }}>{x}</span>
-              ))}
+            <div className="hs-rise-now mx-auto mt-7 grid max-w-3xl gap-2.5 text-left sm:grid-cols-3" style={{ ['--d' as string]: '1.1s' }}>
+              <div className="rounded-xl border bg-white px-4 py-3" style={{ borderColor: LINE }}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>Déjà des avis ?</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>App Store iOS · Export CSV · Avis collés</p>
+              </div>
+              <div className="rounded-xl border bg-white px-4 py-3" style={{ borderColor: LINE }}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>Collecte continue</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Widget léger en 1 ligne sur votre site</p>
+              </div>
+              <div className="rounded-xl border px-4 py-3" style={{ borderColor: '#f8c9ad', background: ACCENT_SOFT }}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: ACCENT_INK }}>Ce qui en sort</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Thèmes · Priorités sourcées · Suivi 14 j</p>
+              </div>
             </div>
           </div>
         </div>
@@ -116,10 +128,7 @@ export function LightLanding() {
         </ul>
       </section>
 
-      {/* 2a. Le cycle : un avis bien traité, c'est un client qui reste (le résultat avant le produit) */}
-      <CycleSection />
-
-      {/* 2b. Mini-audit gratuit en direct (preuve immédiate sur ses propres avis) */}
+      {/* 2a. Mini-audit gratuit en direct (preuve immédiate sur App Store ou avis collés) */}
       <LiveMiniAudit />
 
       {/* 3. Le problème */}
@@ -127,6 +136,9 @@ export function LightLanding() {
 
       {/* 4. La boucle produit : collecter, comprendre, décider, suivre */}
       <DecisionLoopSection />
+
+      {/* 4a. Le cycle : un avis bien traité, c'est un client qui reste */}
+      <CycleSection />
 
       {/* 5. Comment ça marche : aperçu (version complète sur /produit) */}
       <Section id="produit" tone="soft">

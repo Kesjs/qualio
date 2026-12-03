@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 
 /*
- * Moment signature du hero : « Des clients plus satisfaits » → « grâce à leurs propres avis »
+ * Moment signature du hero : « Sachez quoi corriger en premier » → « à partir de vos vrais avis »
  *  - Le titre arrive mot par mot (CSS pur, visible dès le premier rendu, sans dépendre de React).
  *  - Des fragments d'avis entrent dispersés autour du titre puis se resserrent (grand écran seulement).
  *  - La maquette sous le titre se redresse au défilement.
@@ -30,7 +30,7 @@ function Words({ text, start }: { text: string; start: number }) {
 }
 
 export function HeroHeadline() {
-  const first = 'Des clients plus satisfaits'
+  const first = 'Sachez quoi corriger en premier'
   const secondStart = 0.1 + first.split(' ').length * WORD_STEP + 0.12
   const markDelay = secondStart + 0.2
   return (
@@ -38,7 +38,7 @@ export function HeroHeadline() {
       <span className="block"><Words text={first} start={0.1} /></span>
       <span className="mt-2 block text-[#c2410c]">
         <span className="lp-mark" style={{ '--d': `${markDelay}s` } as Vars}>
-          <Words text="grâce à leurs propres avis" start={secondStart} />
+          <Words text="à partir de vos vrais avis" start={secondStart} />
           <span className="lp-mark-dot" aria-hidden="true" style={{ '--d': `${markDelay + 0.85}s` } as Vars} />
         </span>
       </span>
@@ -49,9 +49,9 @@ export function HeroHeadline() {
 /** Fragments d'avis : positions en % du bloc hero, point de départ (dispersion) en px. */
 const FRAGMENTS = [
   { text: '« Où sont mes factures ? »', left: '1%', top: '14%', fx: '-90px', fy: '-40px', r: '-6deg', c: '#ee6018', d: 0.35, f: 0 },
-  { text: '« Livraison rapide, merci »', left: '3%', top: '62%', fx: '-110px', fy: '60px', r: '5deg', c: '#8a9a82', d: 0.55, f: 1.6 },
-  { text: '« Paiement refusé deux fois »', right: '1%', top: '18%', fx: '100px', fy: '-50px', r: '6deg', c: '#ee6018', d: 0.45, f: 0.8 },
-  { text: '« Support très réactif »', right: '4%', top: '66%', fx: '120px', fy: '50px', r: '-4deg', c: '#8a9a82', d: 0.65, f: 2.4 },
+  { text: '« Crash au paiement sur iOS »', left: '3%', top: '62%', fx: '-110px', fy: '60px', r: '5deg', c: '#8a9a82', d: 0.55, f: 1.6 },
+  { text: '« Livraison en retard sans suivi »', right: '1%', top: '18%', fx: '100px', fy: '-50px', r: '6deg', c: '#ee6018', d: 0.45, f: 0.8 },
+  { text: '« Impossible d’exporter en CSV »', right: '4%', top: '66%', fx: '120px', fy: '50px', r: '-4deg', c: '#8a9a82', d: 0.65, f: 2.4 },
 ] as const
 
 export function HeroFloaters() {
