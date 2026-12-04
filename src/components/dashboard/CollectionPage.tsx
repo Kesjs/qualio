@@ -315,7 +315,7 @@ function ManualPanel() {
 
 /* -------------------------------------------------------------- Widget */
 
-type WidgetSource = { id: string; public_key: string; active: boolean; accent_color?: string; position?: string; button_label?: string; thank_you_message?: string; form_title?: string; form_intro?: string; form_question?: string; display_name?: string | null; external_review_url?: string | null; link_enabled?: boolean | null }
+type WidgetSource = { id: string; public_key: string; link_slug?: string | null; active: boolean; accent_color?: string; position?: string; button_label?: string; thank_you_message?: string; form_title?: string; form_intro?: string; form_question?: string; display_name?: string | null; external_review_url?: string | null; link_enabled?: boolean | null }
 
 function LinkPanel() {
   const access = useProjectAccess()
@@ -338,19 +338,22 @@ function LinkPanel() {
   const source = sourcesQuery.data?.[0]
 
   const [displayName, setDisplayName] = useState('')
+  const [linkSlug, setLinkSlug] = useState('')
   const [externalReviewUrl, setExternalReviewUrl] = useState('')
   const [linkEnabled, setLinkEnabled] = useState(true)
 
   useEffect(() => {
     if (source) {
       setDisplayName(source.display_name ?? '')
+      setLinkSlug(source.link_slug ?? '')
       setExternalReviewUrl(source.external_review_url ?? '')
       setLinkEnabled(source.link_enabled !== false)
     }
   }, [source])
 
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const reviewUrl = source ? `${origin}/avis/${source.public_key}` : ''
+  const activeIdentifier = source ? (source.link_slug || source.public_key) : ''
+  const reviewUrl = source ? `${origin}/avis/${activeIdentifier}` : ''
 
   useEffect(() => {
     let cancelled = false
@@ -405,6 +408,7 @@ function LinkPanel() {
           siteId: site.id,
           action: 'link_settings',
           displayName,
+          linkSlug,
           externalReviewUrl,
           linkEnabled,
         }),
@@ -526,6 +530,24 @@ function LinkPanel() {
               />
             </label>
             <label className="block text-xs font-semibold text-gray-700 dark:text-zinc-300">
+              Adresse lisible du lien (unique, optionnel)
+              <div className="mt-1.5 flex items-center overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-white/[0.1] dark:bg-white/[0.04]">
+                <span className="shrink-0 border-r border-gray-200 bg-gray-50 px-2.5 py-2 font-mono text-xs text-gray-500 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-zinc-400">
+                  /avis/
+                </span>
+                <input
+                  value={linkSlug}
+                  onChange={(e) => setLinkSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                  maxLength={60}
+                  placeholder="boutique-exemple"
+                  className="w-full bg-transparent px-3 py-2 font-mono text-xs text-gray-950 outline-none dark:text-white"
+                />
+              </div>
+              <span className="mt-1 block text-[11px] font-normal text-gray-500 dark:text-zinc-400">
+                Laissez vide pour garder l’identifiant automatique. L’ancien lien reste toujours valide.
+              </span>
+            </label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-zinc-300 sm:col-span-2">
               Lien avis externe (Google, Trustpilot, App Store — optionnel)
               <input
                 type="url"

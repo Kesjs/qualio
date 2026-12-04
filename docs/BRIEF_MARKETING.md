@@ -25,8 +25,8 @@
 
 ## 4. Offres & prix
 
-- **Gratuit (0 €)** : 1 projet, 50 avis analysés, lien + QR code, badge + mur de 3 avis, 10 réponses IA/mois, 2 synthèses manuelles / 30 jours. Sans carte bancaire.
-- **Pro (19 €/mois ou 190 €/an)** : 5 projets, 2 000 avis/projet, synthèse automatique chaque semaine + e-mail du lundi, mur jusqu’à 12 avis, 200 réponses IA/mois, suivi à 14 jours après décision.
+- **Gratuit (0 €)** : 1 projet, 50 avis analysés, lien + QR code, badge + mur de 3 avis (avec mention Qualio), 10 réponses IA/mois, 2 synthèses manuelles / 30 jours. Sans carte bancaire.
+- **Pro (19 €/mois ou 190 €/an)** : 5 projets, 2 000 avis/projet, synthèse automatique chaque semaine + e-mail du lundi, mur jusqu’à 12 avis **sans mention Qualio**, 200 réponses IA/mois, suivi à 14 jours après décision.
 - **Agence (49 €/mois ou 490 €/an)** : 15 projets clients, 10 000 avis/projet, mur jusqu’à 12 avis **sans mention Qualio**, 500 réponses IA/mois, rapport client partageable par lien.
 
 ---

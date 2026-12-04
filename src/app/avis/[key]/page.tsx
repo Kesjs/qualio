@@ -23,15 +23,35 @@ type SourceRow = {
   site_id: string
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { key } = await params
-  const admin = getSupabaseAdminClient() as any
-  const { data: source } = await admin
+async function findCollectionSource(admin: any, rawKey: string, columns: string) {
+  const key = rawKey.trim()
+  if (!key) return null
+  const byKey = await admin
     .from('collection_sources')
-    .select('display_name, site_id')
+    .select(columns)
     .eq('public_key', key)
     .eq('type', 'widget')
     .maybeSingle()
+  if (byKey.data) return byKey.data
+
+  const normalizedSlug = key.toLowerCase()
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedSlug)) return null
+  const bySlug = await admin
+    .from('collection_sources')
+    .select(columns)
+    .eq('link_slug', normalizedSlug)
+    .eq('type', 'widget')
+    .maybeSingle()
+  return bySlug.data ?? null
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { key } = await params
+  const admin = getSupabaseAdminClient() as any
+  const source = (await findCollectionSource(admin, key, 'display_name, site_id')) as {
+    display_name?: string | null
+    site_id?: string
+  } | null
 
   let name = source?.display_name?.trim() || ''
   if (!name && source?.site_id) {
@@ -52,14 +72,11 @@ export default async function PublicReviewPage({ params }: Props) {
   const { key } = await params
   const admin = getSupabaseAdminClient() as any
 
-  const { data: source } = (await admin
-    .from('collection_sources')
-    .select(
-      'public_key, active, link_enabled, accent_color, form_title, form_intro, form_question, thank_you_message, display_name, external_review_url, site_id',
-    )
-    .eq('public_key', key)
-    .eq('type', 'widget')
-    .maybeSingle()) as { data: SourceRow | null }
+  const source = (await findCollectionSource(
+    admin,
+    key,
+    'public_key, active, link_enabled, accent_color, form_title, form_intro, form_question, thank_you_message, display_name, external_review_url, site_id',
+  )) as SourceRow | null
 
   if (!source || !source.active || source.link_enabled === false) {
     return (

@@ -36,9 +36,9 @@ export const BILLING_PLANS = {
     synthesisCooldownHours: 24,
     widget: true,
     showcaseMax: 12,
-    hideShowcaseBranding: false,
+    hideShowcaseBranding: true,
     replyMonthlyLimit: 200,
-    features: ['5 projets', '2 000 avis par projet + 200 de marge de continuité', 'Synthèse automatique chaque semaine', 'Badge de note + mur jusqu’à 12 avis', '200 réponses IA par mois', 'Email du lundi & historique des décisions', 'Évolution des avis 14 jours après vos décisions', 'Partage de tâches par lien et PDF'],
+    features: ['5 projets', '2 000 avis par projet + 200 de marge de continuité', 'Synthèse automatique chaque semaine', 'Badge de note + mur jusqu’à 12 avis (sans mention Qualio)', '200 réponses IA par mois', 'Email du lundi & historique des décisions', 'Évolution des avis 14 jours après vos décisions', 'Partage de tâches par lien et PDF'],
   },
   agency: {
     label: 'Agence',

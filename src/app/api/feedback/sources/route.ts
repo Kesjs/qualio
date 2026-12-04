@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'node:crypto'
-import { getSupabaseServerClient } from '@/lib/supabase/server'
+import { getSupabaseAdminClient, getSupabaseServerClient } from '@/lib/supabase/server'
 import { BILLING_PLANS } from '@/lib/billing/plans'
 import { getUserPlan, isSiteWritable } from '@/lib/billing/limits'
+import { normalizeReviewSlug, validateReviewSlug } from '@/lib/feedback/slug'
 
 const WIDGET_PLAN_REQUIRED = { error: 'La collecte par widget n’est pas disponible pour ce plan. Vos avis déjà reçus restent conservés.', quota: 'widget' } as const
-const SOURCE_COLUMNS = 'id, site_id, type, public_key, active, accent_color, position, button_label, thank_you_message, form_title, form_intro, form_question, display_name, external_review_url, link_enabled, created_at'
+const SOURCE_COLUMNS = 'id, site_id, type, public_key, link_slug, active, accent_color, position, button_label, thank_you_message, form_title, form_intro, form_question, display_name, external_review_url, link_enabled, created_at'
 
 function normalizeOptionalUrl(value: unknown): string | null | undefined {
   if (value === undefined) return undefined
@@ -58,7 +59,7 @@ export async function PATCH(request: NextRequest) {
   const supabase = await getSupabaseServerClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const body = await request.json().catch(() => null) as { siteId?: unknown; action?: unknown; accentColor?: unknown; position?: unknown; buttonLabel?: unknown; thankYou?: unknown; formTitle?: unknown; formIntro?: unknown; formQuestion?: unknown; displayName?: unknown; externalReviewUrl?: unknown; linkEnabled?: unknown } | null
+  const body = await request.json().catch(() => null) as { siteId?: unknown; action?: unknown; accentColor?: unknown; position?: unknown; buttonLabel?: unknown; thankYou?: unknown; formTitle?: unknown; formIntro?: unknown; formQuestion?: unknown; displayName?: unknown; externalReviewUrl?: unknown; linkEnabled?: unknown; linkSlug?: unknown } | null
   const siteId = typeof body?.siteId === 'string' ? body.siteId : ''
   const action = body?.action
   if (!siteId || !['disable', 'enable', 'regenerate', 'settings', 'link_settings'].includes(String(action))) return NextResponse.json({ error: 'Action de source invalide.' }, { status: 400 })
@@ -81,8 +82,31 @@ export async function PATCH(request: NextRequest) {
     if (body?.externalReviewUrl && typeof body.externalReviewUrl === 'string' && body.externalReviewUrl.trim() && externalUrl === undefined) {
       return NextResponse.json({ error: 'Le lien d’avis externe doit commencer par http:// ou https://.' }, { status: 400 })
     }
+    let nextSlug: string | null | undefined = undefined
+    if (typeof body?.linkSlug === 'string') {
+      const normalized = normalizeReviewSlug(body.linkSlug)
+      if (!normalized) {
+        nextSlug = null
+      } else {
+        const slugError = validateReviewSlug(normalized)
+        if (slugError) return NextResponse.json({ error: slugError }, { status: 400 })
+        const admin = getSupabaseAdminClient() as any
+        const { data: conflict } = await admin
+          .from('collection_sources')
+          .select('id')
+          .eq('link_slug', normalized)
+          .neq('id', source.id)
+          .limit(1)
+          .maybeSingle()
+        if (conflict) {
+          return NextResponse.json({ error: 'Ce nom de lien est déjà utilisé par un autre projet. Choisissez-en un autre.' }, { status: 409 })
+        }
+        nextSlug = normalized
+      }
+    }
     updates = {
       display_name: displayName,
+      ...(nextSlug !== undefined ? { link_slug: nextSlug } : {}),
       ...(externalUrl !== undefined ? { external_review_url: externalUrl } : {}),
       ...(typeof body?.linkEnabled === 'boolean' ? { link_enabled: body.linkEnabled } : {}),
     }
@@ -98,6 +122,11 @@ export async function PATCH(request: NextRequest) {
     updates = { accent_color: accentColor, position, button_label: buttonLabel, thank_you_message: thankYou, form_title: formTitle, form_intro: formIntro, form_question: formQuestion }
   }
   const { data, error } = await (supabase as any).from('collection_sources').update(updates).eq('id', source.id).eq('user_id', user.id).select(SOURCE_COLUMNS).single()
-  if (error) return NextResponse.json({ error: 'Impossible de modifier la source widget.' }, { status: 500 })
+  if (error) {
+    if (error.code === '23505') {
+      return NextResponse.json({ error: 'Ce nom de lien est déjà utilisé par un autre projet. Choisissez-en un autre.' }, { status: 409 })
+    }
+    return NextResponse.json({ error: 'Impossible de modifier la source widget.' }, { status: 500 })
+  }
   return NextResponse.json(data)
 }

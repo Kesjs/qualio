@@ -111,11 +111,11 @@ describe('public showcase API', () => {
     expect(JSON.stringify(body)).not.toContain('author_email')
   })
 
-  it('hides branding for agency plan', async () => {
-    getUserPlanMock.mockResolvedValue('agency')
+  it('hides branding for pro and agency plans', async () => {
+    getUserPlanMock.mockResolvedValue('pro')
     makeShowcaseAdmin({
       source: { site_id: 's1', user_id: 'u1', active: true, display_name: null, accent_color: null },
-      siteName: 'Client Agence',
+      siteName: 'Client Pro',
       ratedRows: [{ rating: 5 }],
       featuredRows: [{ author_name: 'Luc', rating: 5, content: 'Parfait', created_at: '2026-12-01T10:00:00Z' }],
     })
@@ -123,7 +123,7 @@ describe('public showcase API', () => {
     const res = await GET(new NextRequest('http://localhost/api/public/showcase?key=12345678901234567890'))
     expect(res.status).toBe(200)
     const body = await res.json()
-    expect(body.name).toBe('Client Agence')
+    expect(body.name).toBe('Client Pro')
     expect(body.hideBranding).toBe(true)
   })
 })
