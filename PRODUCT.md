@@ -2,20 +2,23 @@
 
 ## Promesse
 
-Qualio transforme des avis clients en décisions vérifiables. Une personne importe un historique, installe un widget ou ajoute un avis, puis obtient une synthèse sourcée et des recommandations concrètes.
+Qualio aide les PME, SaaS et e-commerces à récolter leurs avis clients, afficher les meilleurs sur leur site, et utiliser l’IA pour savoir quoi corriger en priorité sans tout relire.
 
-## MVP figé
+## Périmètre actuel
 
-- Trois entrées : import CSV, widget, ajout manuel.
+- Entrées : lien de collecte (`/avis/<slug>`) avec QR code, widget sur site, import App Store iOS, avis collés, import CSV et saisie manuelle.
+- Affichage (preuve sociale) : badge de vraie note moyenne et mur d’avis sélectionnés (`/showcase.js`), uniquement sur les avis ayant l’accord explicite de leur auteur.
 - Un projet est un espace Feedback ; son URL est facultative.
 - Chaque thème et recommandation renvoie aux avis réellement utilisés.
-- Les recommandations restent sous le contrôle de l’utilisateur : à décider, acceptée, faite ou rejetée.
+- Les recommandations restent sous le contrôle de l’utilisateur : à décider, acceptée, faite ou rejetée, avec suivi à 14 jours (volume et note moyenne).
+- Réponses IA en un clic (ton professionnel ou chaleureux) avec quota mensuel par plan.
 - Les données restent conservées quand un compte repasse en Gratuit.
 
 ## Offres
 
-- Gratuit : 0 €, 1 projet, 50 avis analysés, 2 synthèses manuelles sur 30 jours, avis conservés, CSV et widget.
-- Pro : 19 €/mois, 5 projets, 1 synthèse manuelle par jour et par projet, synthèse automatique hebdomadaire et suivi des recommandations.
+- Gratuit : 0 €, 1 projet, 50 avis analysés, 2 synthèses manuelles sur 30 jours, lien + QR code, badge + mur de 3 avis (avec mention Qualio), 10 réponses IA/mois, CSV et widget.
+- Pro : 19 €/mois (190 €/an), 5 projets, 2 000 avis/projet (+ 200 de marge), 1 synthèse manuelle par jour/projet, synthèse automatique hebdomadaire, mur de 12 avis sans mention Qualio, 200 réponses IA/mois et suivi des recommandations.
+- Agence : 49 €/mois (490 €/an), 15 projets clients, 10 000 avis/projet (+ 1 000 de marge), mur de 12 avis sans mention Qualio, 500 réponses IA/mois et rapport client partageable par lien.
 
 ## Principes
 

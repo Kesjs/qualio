@@ -23,6 +23,13 @@ describe('effet d’une décision', () => {
     expect(effectSummary(effect)).toBe('10 avis avant → 4 après (-60 %)')
   })
 
+  it('après 14 jours avec notes : affiche l’évolution de la note moyenne', () => {
+    const decidedAt = new Date(now - 15 * day).toISOString()
+    const effect = computeEffect({ beforeCount: 10, afterCount: 4, beforeRating: 3.1, afterRating: 4.4, decidedAt, now })
+    expect(effect).toMatchObject({ concluded: true, beforeRating: 3.1, afterRating: 4.4 })
+    expect(effectSummary(effect)).toBe('10 avis avant → 4 après (-60 %) · ★ 3,1 → 4,4')
+  })
+
   it('pas assez d’avis avant : ne conclut pas', () => {
     const decidedAt = new Date(now - 20 * day).toISOString()
     expect(computeEffect({ beforeCount: 1, afterCount: 0, decidedAt, now })).toMatchObject({ concluded: false })

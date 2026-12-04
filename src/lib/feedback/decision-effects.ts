@@ -9,25 +9,43 @@ type DecidedRecommendation = { status: string; theme?: string | null; decided_at
  */
 export async function attachEffects<T extends DecidedRecommendation>(client: any, input: { userId: string; siteId: string; plan: PlanId; recommendations: T[] }): Promise<Array<T & { effect?: Effect }>> {
   const { userId, siteId, plan } = input
-  const countTheme = async (theme: string, from: string, to: string) => {
-    const { count } = await client
+  const measureTheme = async (theme: string, from: string, to: string) => {
+    const { data } = await client
       .from('feedback_items')
-      .select('id', { count: 'exact', head: true })
+      .select('rating')
       .eq('user_id', userId)
       .eq('site_id', siteId)
       .eq('theme', theme)
       .not('status', 'in', '(archived,locked)')
       .gte('created_at', from)
       .lt('created_at', to)
-    return (count ?? 0) as number
+    const rows = (data ?? []) as Array<{ rating?: number | null }>
+    const ratings = rows
+      .map((row) => row.rating)
+      .filter((value): value is number => typeof value === 'number' && value >= 1 && value <= 5)
+    const avgRating = ratings.length
+      ? Math.round((ratings.reduce((sum, n) => sum + n, 0) / ratings.length) * 10) / 10
+      : null
+    return { count: rows.length, avgRating }
   }
   return Promise.all(input.recommendations.map(async (recommendation) => {
     if (!['accepted', 'done'].includes(recommendation.status) || !recommendation.theme || !recommendation.decided_at) return recommendation
     if (plan === 'free') return { ...recommendation, effect: lockedEffect() }
     const decidedAt = recommendation.decided_at
     const decided = Date.parse(decidedAt)
-    const beforeCount = await countTheme(recommendation.theme, new Date(decided - EFFECT_WINDOW_MS).toISOString(), decidedAt)
-    const afterCount = await countTheme(recommendation.theme, decidedAt, new Date(Math.min(decided + EFFECT_WINDOW_MS, Date.now())).toISOString())
-    return { ...recommendation, effect: computeEffect({ beforeCount, afterCount, decidedAt }) }
+    const [before, after] = await Promise.all([
+      measureTheme(recommendation.theme, new Date(decided - EFFECT_WINDOW_MS).toISOString(), decidedAt),
+      measureTheme(recommendation.theme, decidedAt, new Date(Math.min(decided + EFFECT_WINDOW_MS, Date.now())).toISOString()),
+    ])
+    return {
+      ...recommendation,
+      effect: computeEffect({
+        beforeCount: before.count,
+        afterCount: after.count,
+        beforeRating: before.avgRating,
+        afterRating: after.avgRating,
+        decidedAt,
+      }),
+    }
   }))
 }
