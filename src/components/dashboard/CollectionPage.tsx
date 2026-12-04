@@ -501,7 +501,7 @@ function LinkPanel() {
                 </div>
               </div>
               <p className="text-xs text-gray-500 dark:text-zinc-400">
-                La couleur et le titre du formulaire reprennent vos réglages du widget.
+                Astuce : pré-remplissez vos e-mails en ajoutant <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-[11px] dark:bg-white/10">?name=Camille&amp;email=…</code> au lien.
               </p>
             </div>
 

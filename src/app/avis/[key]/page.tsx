@@ -7,6 +7,7 @@ export const revalidate = 0
 
 type Props = {
   params: Promise<{ key: string }>
+  searchParams: Promise<{ name?: string; email?: string }>
 }
 
 type SourceRow = {
@@ -68,8 +69,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function PublicReviewPage({ params }: Props) {
+export default async function PublicReviewPage({ params, searchParams }: Props) {
   const { key } = await params
+  const sp = await searchParams
+  const prefillName = typeof sp?.name === 'string' ? sp.name.trim().slice(0, 160) : ''
+  const prefillEmail = typeof sp?.email === 'string' ? sp.email.trim().slice(0, 320) : ''
   const admin = getSupabaseAdminClient() as any
 
   const source = (await findCollectionSource(
@@ -121,6 +125,8 @@ export default async function PublicReviewPage({ params }: Props) {
         formQuestion={source.form_question?.trim() || 'Votre avis'}
         thankYouMessage={source.thank_you_message?.trim() || 'Merci ! Votre avis a bien été envoyé.'}
         externalReviewUrl={source.external_review_url?.trim() || null}
+        initialName={prefillName}
+        initialEmail={prefillEmail}
       />
     </main>
   )

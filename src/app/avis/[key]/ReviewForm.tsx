@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Check, ExternalLink, Star } from 'lucide-react'
 
@@ -13,6 +13,8 @@ type ReviewFormProps = {
   formQuestion: string
   thankYouMessage: string
   externalReviewUrl: string | null
+  initialName?: string
+  initialEmail?: string
 }
 
 const RATING_LABELS: Record<number, string> = {
@@ -32,12 +34,15 @@ export function ReviewForm({
   formQuestion,
   thankYouMessage,
   externalReviewUrl,
+  initialName = '',
+  initialEmail = '',
 }: ReviewFormProps) {
   const [rating, setRating] = useState<number>(0)
   const [hovered, setHovered] = useState<number>(0)
   const [content, setContent] = useState('')
-  const [authorName, setAuthorName] = useState('')
-  const [authorEmail, setAuthorEmail] = useState('')
+  const [authorName, setAuthorName] = useState(initialName)
+  const [authorEmail, setAuthorEmail] = useState(initialEmail)
+  const [showIdentityFields, setShowIdentityFields] = useState(!initialName && !initialEmail)
   const [honeypot, setHoneypot] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -46,8 +51,24 @@ export function ReviewForm({
   const [publicConsent, setPublicConsent] = useState(false)
   const [consentSaving, setConsentSaving] = useState(false)
   const [consentStatus, setConsentStatus] = useState<string | null>(null)
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
   const displayRating = hovered || rating
+  const hasPrefill = Boolean(initialName || initialEmail)
+
+  useEffect(() => {
+    if (rating > 0) {
+      const timer = window.setTimeout(() => textareaRef.current?.focus(), 80)
+      return () => window.clearTimeout(timer)
+    }
+  }, [rating])
+
+  const adaptiveQuestion =
+    formQuestion && formQuestion !== 'Votre avis'
+      ? formQuestion
+      : rating >= 4
+        ? 'Super ! Qu’est-ce qui vous a le plus plu ?'
+        : 'Désolé pour ça. Qu’est-ce qui a posé problème ?'
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -187,16 +208,18 @@ export function ReviewForm({
         ) : (
           <form onSubmit={onSubmit} className="mt-5 space-y-5" noValidate>
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-[#0b0b0c]">{formTitle}</h1>
+              <h1 className="text-xl font-semibold tracking-tight text-[#0b0b0c]">
+                {initialName ? `Bonjour ${initialName}, ${formTitle.charAt(0).toLowerCase()}${formTitle.slice(1)}` : formTitle}
+              </h1>
               <p className="mt-1.5 text-sm leading-relaxed text-[#52525b]">{formIntro}</p>
             </div>
 
-            {/* Sélection 1 à 5 étoiles */}
+            {/* Étape 1 : Sélection 1 à 5 étoiles */}
             <div>
               <span className="block text-xs font-semibold text-[#3f3f46]">
-                Votre note <span className="text-[#c2410c]">*</span>
+                1. Votre note <span className="text-[#c2410c]">*</span>
               </span>
-              <div className="mt-2 flex items-center gap-1.5" role="radiogroup" aria-label="Note de 1 à 5 étoiles">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Note de 1 à 5 étoiles">
                 {[1, 2, 3, 4, 5].map((value) => {
                   const active = value <= displayRating
                   return (
@@ -206,14 +229,19 @@ export function ReviewForm({
                       role="radio"
                       aria-checked={rating === value}
                       aria-label={`${value} étoile${value > 1 ? 's' : ''} — ${RATING_LABELS[value]}`}
-                      onClick={() => setRating(value)}
+                      onClick={() => {
+                        setRating(value)
+                        setError(null)
+                      }}
                       onMouseEnter={() => setHovered(value)}
                       onMouseLeave={() => setHovered(0)}
                       disabled={submitting}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#e6e6ea] bg-white transition hover:border-[#d4d4d8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] disabled:opacity-60"
+                      className={`flex h-12 w-12 items-center justify-center rounded-xl border bg-white transition hover:scale-[1.04] hover:border-[#d4d4d8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] disabled:opacity-60 ${
+                        rating === value ? 'border-[#0b0b0c] shadow-sm' : 'border-[#e6e6ea]'
+                      }`}
                     >
                       <Star
-                        size={22}
+                        size={24}
                         fill={active ? accentColor : 'none'}
                         color={active ? accentColor : '#a1a1aa'}
                         strokeWidth={1.8}
@@ -222,64 +250,108 @@ export function ReviewForm({
                   )
                 })}
                 {displayRating > 0 && (
-                  <span className="ml-2 text-xs font-medium text-[#52525b]">
+                  <span className="ml-1 text-xs font-semibold text-[#27272a]">
                     {displayRating}/5 · {RATING_LABELS[displayRating]}
                   </span>
                 )}
               </div>
+              {rating === 0 && (
+                <p className="mt-2.5 text-xs text-[#71717a]">
+                  Touchez une étoile pour passer à la suite (10 secondes).
+                </p>
+              )}
             </div>
 
-            {/* Commentaire */}
-            <div>
-              <label htmlFor="review-content" className="block text-xs font-semibold text-[#3f3f46]">
-                {formQuestion} <span className="text-[#c2410c]">*</span>
-              </label>
-              <textarea
-                id="review-content"
-                rows={4}
-                required
-                maxLength={2000}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                disabled={submitting}
-                placeholder="Qu’est-ce qui vous a plu ou qu’est-ce qu’on pourrait améliorer ?"
-                className="mt-1.5 w-full rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#0b0b0c] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#0b0b0c]"
-              />
-            </div>
+            {/* Étape 2 : question adaptée à la note + coordonnées */}
+            {rating > 0 && (
+              <div className="space-y-4 border-t border-[#f0f0f3] pt-5">
+                <div>
+                  <label htmlFor="review-content" className="block text-xs font-semibold text-[#3f3f46]">
+                    2. {adaptiveQuestion} <span className="text-[#c2410c]">*</span>
+                  </label>
+                  <textarea
+                    ref={textareaRef}
+                    id="review-content"
+                    rows={4}
+                    required
+                    maxLength={2000}
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    disabled={submitting}
+                    placeholder={
+                      rating >= 4
+                        ? 'Dites-nous en quelques mots ce qui vous a marqué…'
+                        : 'Expliquez-nous brièvement ce qui n’a pas fonctionné…'
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#0b0b0c] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#0b0b0c]"
+                  />
+                </div>
 
-            {/* Coordonnées optionnelles */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="review-name" className="block text-xs font-semibold text-[#3f3f46]">
-                  Prénom ou nom <span className="font-normal text-[#71717a]">(optionnel)</span>
-                </label>
-                <input
-                  id="review-name"
-                  type="text"
-                  maxLength={160}
-                  value={authorName}
-                  onChange={(e) => setAuthorName(e.target.value)}
+                {hasPrefill && !showIdentityFields ? (
+                  <div className="flex items-center justify-between rounded-lg border border-[#f0f0f3] bg-[#fbfbfb] px-3 py-2 text-xs text-[#52525b]">
+                    <span>
+                      Envoi en tant que <strong className="text-[#0b0b0c]">{authorName || authorEmail}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowIdentityFields(true)}
+                      className="font-semibold text-[#0b0b0c] underline underline-offset-2"
+                    >
+                      Modifier
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="review-name" className="block text-xs font-semibold text-[#3f3f46]">
+                        Prénom ou nom <span className="font-normal text-[#71717a]">(optionnel)</span>
+                      </label>
+                      <input
+                        id="review-name"
+                        type="text"
+                        maxLength={160}
+                        value={authorName}
+                        onChange={(e) => setAuthorName(e.target.value)}
+                        disabled={submitting}
+                        placeholder="Ex. Camille"
+                        className="mt-1.5 h-10 w-full rounded-lg border border-[#d4d4d8] bg-white px-3 text-sm text-[#0b0b0c] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#0b0b0c]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="review-email" className="block text-xs font-semibold text-[#3f3f46]">
+                        E-mail <span className="font-normal text-[#71717a]">(jamais publié)</span>
+                      </label>
+                      <input
+                        id="review-email"
+                        type="email"
+                        maxLength={320}
+                        value={authorEmail}
+                        onChange={(e) => setAuthorEmail(e.target.value)}
+                        disabled={submitting}
+                        placeholder="camille@exemple.fr"
+                        className="mt-1.5 h-10 w-full rounded-lg border border-[#d4d4d8] bg-white px-3 text-sm text-[#0b0b0c] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#0b0b0c]"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {error && (
+                  <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-900">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
                   disabled={submitting}
-                  placeholder="Ex. Camille"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-[#d4d4d8] bg-white px-3 text-sm text-[#0b0b0c] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#0b0b0c]"
-                />
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"
+                  style={{ background: accentColor }}
+                >
+                  {submitting ? 'Envoi en cours…' : 'Envoyer mon avis'}
+                  {!submitting && <ArrowRight size={15} aria-hidden="true" />}
+                </button>
               </div>
-              <div>
-                <label htmlFor="review-email" className="block text-xs font-semibold text-[#3f3f46]">
-                  E-mail <span className="font-normal text-[#71717a]">(jamais publié)</span>
-                </label>
-                <input
-                  id="review-email"
-                  type="email"
-                  maxLength={320}
-                  value={authorEmail}
-                  onChange={(e) => setAuthorEmail(e.target.value)}
-                  disabled={submitting}
-                  placeholder="camille@exemple.fr"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-[#d4d4d8] bg-white px-3 text-sm text-[#0b0b0c] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#0b0b0c]"
-                />
-              </div>
-            </div>
+            )}
 
             {/* Champ piège anti-robot */}
             <input
@@ -291,22 +363,6 @@ export function ReviewForm({
               onChange={(e) => setHoneypot(e.target.value)}
               className="hidden"
             />
-
-            {error && (
-              <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-900">
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"
-              style={{ background: accentColor }}
-            >
-              {submitting ? 'Envoi en cours…' : 'Envoyer mon avis'}
-              {!submitting && <ArrowRight size={15} aria-hidden="true" />}
-            </button>
           </form>
         )}
       </div>
