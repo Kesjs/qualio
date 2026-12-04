@@ -89,6 +89,9 @@ export function PlanUsage({ compact = false }: { compact?: boolean }) {
             <div className="mt-5 space-y-3 text-sm text-gray-700 dark:text-zinc-300">
               <div className="flex justify-between gap-4"><span>Avis utilisés</span><strong className={TEXT[level]}>{site.feedback} / {site.feedbackLimit}</strong></div>
               <div className="flex justify-between gap-4"><span>Avis restants</span><strong>{Math.max(0, site.feedbackLimit - site.feedback)}</strong></div>
+              {typeof data.limits.replyMonthlyLimit === 'number' && (
+                <div className="flex justify-between gap-4"><span>Réponses IA ce mois</span><strong>{data.usage.replies ?? 0} / {data.limits.replyMonthlyLimit}</strong></div>
+              )}
               <div className="flex justify-between gap-4"><span>Renouvellement</span><strong>{data.currentPeriodEnd ? new Date(data.currentPeriodEnd).toLocaleDateString('fr-FR') : 'Selon votre plan'}</strong></div>
             </div>
             {!isFree && <Link href="/pricing" onClick={() => setDetailsOpen(false)} className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-[#c2410c] px-3 text-xs font-semibold text-white hover:opacity-90">Passer au plan supérieur</Link>}

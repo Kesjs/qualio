@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSupabaseServerClient } from '@/lib/supabase/server'
+import { getSupabaseAdminClient, getSupabaseServerClient } from '@/lib/supabase/server'
 import { BILLING_PLANS, getIntervalFromPriceId, resolvePlan } from '@/lib/billing/plans'
 import { writableSiteIds as writableSiteIdsFor } from '@/lib/billing/writable'
 import { getFeedbackCapacity, getLockedCount, getSynthesisAvailability } from '@/lib/billing/limits'
+
+function currentMonthKey() {
+  const now = new Date()
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
+}
 
 export async function GET(request: NextRequest) {
   const supabase = await getSupabaseServerClient()
@@ -39,6 +44,22 @@ export async function GET(request: NextRequest) {
 
   const isTestAccess = (data?.source === 'manual' && data?.provider !== 'geniuspay')
 
+  let repliesUsed = 0
+  try {
+    const admin = getSupabaseAdminClient() as any
+    const { data: replyRows } = await admin
+      .from('feedback_ai_usage')
+      .select('reply_count')
+      .eq('user_id', user.id)
+      .eq('month_key', currentMonthKey())
+    repliesUsed = ((replyRows ?? []) as Array<{ reply_count?: number | null }>).reduce(
+      (sum, row) => sum + (row.reply_count ?? 0),
+      0,
+    )
+  } catch {
+    /* Non bloquant si indisponible */
+  }
+
   return NextResponse.json({
     plan,
     label: isTestAccess && plan !== 'free' ? `${limits.label} (accès test)` : limits.label,
@@ -48,8 +69,8 @@ export async function GET(request: NextRequest) {
     interval,
     currentPeriodEnd: data?.current_period_end ?? null,
     cancelAtPeriodEnd: data?.cancel_at_period_end ?? false,
-    limits: { projects: limits.projects, feedbackPerProject: limits.feedbackPerProject, synthesisCooldownHours: limits.synthesisCooldownHours, synthesisQuota: limits.synthesisQuota ?? null, widget: limits.widget },
-    usage: { projects: projectCount },
+    limits: { projects: limits.projects, feedbackPerProject: limits.feedbackPerProject, synthesisCooldownHours: limits.synthesisCooldownHours, synthesisQuota: limits.synthesisQuota ?? null, widget: limits.widget, replyMonthlyLimit: limits.replyMonthlyLimit, showcaseMax: limits.showcaseMax },
+    usage: { projects: projectCount, replies: repliesUsed },
     hasCompletedOnboarding,
     writableSiteIds,
     site,

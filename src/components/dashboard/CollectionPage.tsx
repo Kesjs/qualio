@@ -707,7 +707,7 @@ function ShowcasePanel() {
             Afficher vos avis sur votre site
           </h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-600 dark:text-zinc-400">
-            Affichez votre vraie note moyenne et les avis approuvés par leurs auteurs. Le plan {plan === 'free' ? 'Gratuit affiche jusqu’à 3 avis (12 sur Pro et Agence)' : 'affiche jusqu’à 12 avis sélectionnés'}.
+            Affichez votre vraie note moyenne et les avis approuvés par leurs auteurs. Le plan {plan === 'free' ? 'Gratuit affiche jusqu’à 3 avis avec la mention Qualio (12 avis sans mention en Pro et Agence)' : 'affiche jusqu’à 12 avis sélectionnés sans mention Qualio'}.
           </p>
         </div>
         <Link href="/dashboard/feedback" className={secondaryButton}>

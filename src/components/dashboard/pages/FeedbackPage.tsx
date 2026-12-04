@@ -200,7 +200,9 @@ function FeedbackInner() {
                   {opened.public_consent
                     ? opened.is_featured
                       ? 'Cet avis est affiché sur votre mur d’avis.'
-                      : 'L’auteur a autorisé l’affichage public.'
+                      : access.isFree
+                        ? 'L’auteur a autorisé l’affichage (3 avis max en Gratuit, 12 en Pro).'
+                        : 'L’auteur a autorisé l’affichage public.'
                     : 'L’auteur n’a pas donné son accord pour un affichage public.'}
                 </p>
               </div>

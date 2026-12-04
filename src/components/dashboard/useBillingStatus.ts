@@ -13,8 +13,8 @@ export interface BillingStatus {
   interval: 'month' | 'year' | null
   currentPeriodEnd: string | null
   cancelAtPeriodEnd: boolean
-  limits: { projects: number; feedbackPerProject: number; synthesisCooldownHours: number; synthesisQuota: { count: number; windowDays: number } | null; widget: boolean }
-  usage: { projects: number }
+  limits: { projects: number; feedbackPerProject: number; synthesisCooldownHours: number; synthesisQuota: { count: number; windowDays: number } | null; widget: boolean; replyMonthlyLimit?: number; showcaseMax?: number }
+  usage: { projects: number; replies?: number }
   /** Projets modifiables pour le plan (doc 2.3) : les autres sont en lecture seule. */
   writableSiteIds: string[]
   site: { feedback: number; feedbackLimit: number; lockedFeedback: number; id: string; lockedPreview: Array<{ excerpt: string; created_at: string }>; lastSynthesisAt: string | null; nextSynthesisAt: string | null } | null

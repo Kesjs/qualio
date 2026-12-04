@@ -228,17 +228,20 @@ function BillingSection({ onFlash }: { onFlash: (flash: Flash) => void }) {
             <h2 id="plan-title" className="text-lg font-semibold text-gray-950 dark:text-white">Votre plan : {billing.label}</h2>
             <p className="mt-1 text-sm text-gray-500 dark:text-zinc-400">
               {isPaid
-                ? `${billing.limits.projects} projets · ${billing.limits.feedbackPerProject.toLocaleString('fr-FR')} avis par projet · synthèse automatique chaque semaine${billing.interval ? ` · facturation ${billing.interval === 'year' ? 'annuelle' : 'mensuelle'}` : ''}`
-                : '1 projet · 50 avis · 2 synthèses manuelles sur 30 jours. Vos avis et vos données restent conservés.'}
+                ? `${billing.limits.projects} projets · ${billing.limits.feedbackPerProject.toLocaleString('fr-FR')} avis/projet · mur de 12 avis sans mention Qualio · ${billing.limits.replyMonthlyLimit ?? 200} réponses IA/mois${billing.interval ? ` · facturation ${billing.interval === 'year' ? 'annuelle' : 'mensuelle'}` : ''}`
+                : '1 projet · 50 avis · lien + QR code · mur de 3 avis · 10 réponses IA/mois · 2 synthèses/30 jours.'}
             </p>
           </div>
           <span className={`inline-flex w-fit rounded-md px-2.5 py-1 text-xs font-semibold ${isPaid ? 'bg-gray-950 text-white dark:bg-white dark:text-gray-950' : 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-zinc-200'}`}>{isPaid ? 'Actif' : 'Gratuit'}</span>
         </div>
         {periodEnd && <p className="mt-4 text-sm text-gray-600 dark:text-zinc-300">{billing.cancelAtPeriodEnd ? 'Fin de l’abonnement' : 'Prochaine échéance'} : <strong className="text-gray-950 dark:text-white">{periodEnd}</strong></p>}
 
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <div className="mt-6 grid gap-5 sm:grid-cols-3">
           <UsageMeter used={billing.usage.projects} limit={billing.limits.projects} label="projets" />
           {access.site && <UsageMeter used={access.site.feedback} limit={access.site.feedbackLimit} label="avis (projet actif)" />}
+          {typeof billing.limits.replyMonthlyLimit === 'number' && (
+            <UsageMeter used={billing.usage.replies ?? 0} limit={billing.limits.replyMonthlyLimit} label="réponses IA / mois" />
+          )}
         </div>
       </section>
 
@@ -246,7 +249,7 @@ function BillingSection({ onFlash }: { onFlash: (flash: Flash) => void }) {
         <h2 id="change-title" className="text-base font-semibold text-gray-950 dark:text-white">{isPaid ? 'Gérer votre abonnement' : 'Changer d’offre'}</h2>
         {!isPaid && (
           <>
-            <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-zinc-400">Pro (5 projets, 2 000 avis/projet) ou Agence (15 projets, 10 000 avis/projet, rapports partageables). Mensuel ou annuel (2 mois offerts).</p>
+            <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-zinc-400">Pro (5 projets, 2 000 avis/projet, mur de 12 avis sans mention Qualio, 200 réponses IA/mois) ou Agence (15 projets, 10 000 avis/projet, rapports partageables, 500 réponses IA/mois).</p>
             <Link href="/pricing" className={`${primaryButton} mt-5`}>Voir les offres<ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden /></Link>
           </>
         )}
