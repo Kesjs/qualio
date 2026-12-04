@@ -34,7 +34,7 @@ export function useOverview() {
   })
 }
 
-export type FeedbackFilters = { status: 'open' | 'archived' | 'all'; theme: string; sentiment: string; source: string; q: string; days: number; page: number }
+export type FeedbackFilters = { status: 'open' | 'archived' | 'all'; theme: string; sentiment: string; source: string; featured?: boolean; q: string; days: number; page: number }
 
 export function useFeedbackList(filters: FeedbackFilters) {
   const { activeSite } = useActiveSite()
@@ -46,6 +46,7 @@ export function useFeedbackList(filters: FeedbackFilters) {
       if (filters.theme) params.set('theme', filters.theme)
       if (filters.sentiment) params.set('sentiment', filters.sentiment)
       if (filters.source) params.set('source', filters.source)
+      if (filters.featured) params.set('featured', 'true')
       if (filters.q) params.set('q', filters.q)
       if (filters.days) params.set('days', String(filters.days))
       return request<{ items: FeedbackItem[]; total: number; page: number; pageSize: number }>(`/api/feedback/list?${params}`, undefined, 'Impossible de charger les avis.')
@@ -105,7 +106,7 @@ export function useDashboardMutations() {
       onSuccess: refreshAll,
     }),
     updateFeedback: useMutation({
-      mutationFn: (input: { ids: string[]; status?: 'open' | 'archived'; theme?: string | null }) => send('/api/feedback', 'PATCH', input),
+      mutationFn: (input: { ids: string[]; status?: 'open' | 'archived'; theme?: string | null; isFeatured?: boolean }) => send('/api/feedback', 'PATCH', input),
       onSuccess: refreshAll,
     }),
     deleteFeedback: useMutation({

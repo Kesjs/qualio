@@ -15,8 +15,11 @@ export const BILLING_PLANS = {
     synthesisCooldownHours: 0,
     /** Le widget sert de point d'entrée au Gratuit ; l'analyse reste limitée par le quota. */
     widget: true,
+    showcaseMax: 3,
+    hideShowcaseBranding: false,
+    replyMonthlyLimit: 10,
     // Texte affiché sur la landing et la page tarifs (doc 4.2). Les limites réellement appliquées sont les champs ci-dessus.
-    features: ['1 projet', '50 avis analysés', '2 synthèses manuelles sur 30 jours', 'Widget, import CSV et saisie manuelle', 'Avis reçus conservés en attente', 'Partage de tâches : copie, e-mail, CSV'],
+    features: ['1 projet', '50 avis analysés', '2 synthèses manuelles sur 30 jours', 'Lien de collecte, QR code, widget & CSV', 'Badge de note + mur de 3 avis sur votre site', '10 réponses IA par mois', 'Partage de tâches : copie, e-mail, CSV'],
   },
   pro: {
     label: 'Pro',
@@ -32,7 +35,10 @@ export const BILLING_PLANS = {
     // 1 synthèse manuelle par jour et par projet, en plus de la synthèse automatique hebdomadaire.
     synthesisCooldownHours: 24,
     widget: true,
-    features: ['5 projets', '2 000 avis par projet + 200 de marge de continuité', 'Synthèse automatique chaque semaine', 'Analyse des avis reçus en attente', 'Email du lundi', 'Historique des décisions', 'Évolution des avis 14 jours après vos décisions', 'Partage de tâches par lien et PDF'],
+    showcaseMax: 12,
+    hideShowcaseBranding: false,
+    replyMonthlyLimit: 200,
+    features: ['5 projets', '2 000 avis par projet + 200 de marge de continuité', 'Synthèse automatique chaque semaine', 'Badge de note + mur jusqu’à 12 avis', '200 réponses IA par mois', 'Email du lundi & historique des décisions', 'Évolution des avis 14 jours après vos décisions', 'Partage de tâches par lien et PDF'],
   },
   agency: {
     label: 'Agence',
@@ -48,15 +54,18 @@ export const BILLING_PLANS = {
     synthesisQuota: null,
     synthesisCooldownHours: 24,
     widget: true,
+    showcaseMax: 12,
+    hideShowcaseBranding: true,
+    replyMonthlyLimit: 500,
     features: [
       '15 projets clients',
       '10 000 avis par projet + 1 000 de marge de continuité',
       'Synthèse automatique chaque semaine',
       '1 synthèse manuelle par jour et par projet',
-      'Widget sur 15 sites',
-      'Partage de tâches par lien et PDF',
-      'Rapport client partageable par lien',
-      'Export CSV des avis',
+      'Badge & mur jusqu’à 12 avis (sans mention Qualio)',
+      '500 réponses IA par mois',
+      'Widget & lien de collecte sur 15 sites',
+      'Rapport client partageable par lien & export CSV',
       'Support prioritaire',
     ],
   },

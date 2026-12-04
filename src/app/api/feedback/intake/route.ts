@@ -5,6 +5,7 @@ import { BILLING_PLANS, LOCKED_FEEDBACK_MAX } from '@/lib/billing/plans'
 import { getFeedbackCapacity, getLockedCount, getUserPlan, isSiteWritable } from '@/lib/billing/limits'
 import { sendLimitReached } from '@/lib/email/billing-emails'
 import { isDuplicateIntakeEvent, MAX_INTAKE_BODY_BYTES, validateIntakeBody } from '@/lib/feedback/intake-validation'
+import { signConsentToken } from '@/lib/feedback/consent-token'
 import { classifyAndSaveFeedback } from '@/lib/feedback/classify'
 
 function corsHeaders(extra: Record<string, string> = {}) {
@@ -51,18 +52,20 @@ export async function POST(request: NextRequest) {
       return ''
     }
   })()
+  const channel = body.channel === 'link' ? 'public_link' : 'widget'
   const rating = Number.isInteger(Number(body.rating)) && Number(body.rating) >= 1 && Number(body.rating) <= 5 ? Number(body.rating) : null
   const validationError = validateIntakeBody(body, new TextEncoder().encode(JSON.stringify(body)).byteLength)
   if (validationError) return json({ error: validationError }, 400)
 
   const admin = getSupabaseAdminClient() as any
-  const { data: source, error: sourceError } = await admin.from('collection_sources').select('site_id, user_id, active').eq('public_key', key).eq('type', 'widget').maybeSingle()
+  const { data: source, error: sourceError } = await admin.from('collection_sources').select('site_id, user_id, active, link_enabled').eq('public_key', key).eq('type', 'widget').maybeSingle()
   if (sourceError) {
     console.error('[Feedback intake] source lookup failed', sourceError)
     return json({ error: 'La collecte est temporairement indisponible.' }, 503)
   }
   if (!source) return json({ error: 'Cette clé de collecte est invalide.' }, 403)
   if (!source.active) return json({ error: 'Cette clé de collecte est désactivée.' }, 403)
+  if (channel === 'public_link' && source.link_enabled === false) return json({ error: 'Ce lien de collecte est désactivé.' }, 403)
 
   const ipAddress = getClientIp(request)
   const contentHash = createHash('sha256').update(content.normalize('NFKC')).digest('hex')
@@ -90,7 +93,7 @@ export async function POST(request: NextRequest) {
   const { data: saved, error } = await admin.from('feedback_items').insert({
     user_id: source.user_id,
     site_id: source.site_id,
-    source: 'widget',
+    source: channel,
     status: overflow ? 'locked' : 'open',
     content,
     author_name: authorName || null,
@@ -99,6 +102,7 @@ export async function POST(request: NextRequest) {
     sentiment: null,
     theme: null,
     confidence: null,
+    rating,
     metadata: { user_agent: request.headers.get('user-agent') ?? null, rating, origin_path: sourceUrl ? new URL(sourceUrl).pathname.slice(0, 300) : null, classification_status: overflow ? 'locked' : 'pending' },
   }).select('id').single()
   if (error) {
@@ -111,7 +115,8 @@ export async function POST(request: NextRequest) {
   if (saved?.id && !overflow) after(async () => {
     try { await classifyAndSaveFeedback(admin, saved.id, source.site_id, content) } catch (classificationError) { console.error('[Feedback intake] async classification failed', classificationError) }
   })
-  return json({ ok: true })
+  const consentToken = saved?.id && rating !== null && rating >= 4 ? signConsentToken(saved.id) : null
+  return json({ ok: true, ...(consentToken ? { consentToken } : {}) })
 }
 
 export async function OPTIONS() {

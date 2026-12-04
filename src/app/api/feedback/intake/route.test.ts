@@ -26,8 +26,14 @@ describe('public feedback intake', () => {
   })
 
   it('rejects a disabled public key', async () => {
-    query.maybeSingle.mockResolvedValue({ data: { site_id: 'site', user_id: 'user', active: false }, error: null })
+    query.maybeSingle.mockResolvedValue({ data: { site_id: 'site', user_id: 'user', active: false, link_enabled: true }, error: null })
     const response = await POST(new NextRequest('http://localhost/api/feedback/intake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: 'disabled', content: 'Un avis' }) }))
+    expect(response.status).toBe(403)
+  })
+
+  it('rejects public link channel when link_enabled is false', async () => {
+    query.maybeSingle.mockResolvedValue({ data: { site_id: 'site', user_id: 'user', active: true, link_enabled: false }, error: null })
+    const response = await POST(new NextRequest('http://localhost/api/feedback/intake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: 'public', channel: 'link', content: 'Un avis depuis le lien' }) }))
     expect(response.status).toBe(403)
   })
 

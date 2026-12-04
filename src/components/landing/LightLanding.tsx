@@ -66,7 +66,7 @@ export function LightLanding() {
             </div>
             <HeroHeadline />
             <p className="hs-rise-now mx-auto mt-7 max-w-2xl text-base leading-relaxed sm:text-lg" style={{ color: MUTED, ['--d' as string]: '0.75s' }}>
-              Importez vos avis existants (App Store, CSV, avis collés) ou installez notre widget pour les collecter en continu. Qualio classe vos retours par thème, rédige vos priorités de la semaine avec les citations exactes à l’appui, et suit l’effet de vos décisions.
+              Récoltez vos avis (lien, QR code, widget) ou importez l’existant (App Store, CSV, avis collés). Affichez les meilleurs sur votre site pour convertir plus, et laissez l’IA extraire vos priorités et rédiger vos réponses.
             </p>
             <div className="hs-rise-now mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ ['--d' as string]: '0.9s' }}>
               <PrimaryButton href={SIGNUP}>Analyser mes avis gratuitement</PrimaryButton>
@@ -88,16 +88,16 @@ export function LightLanding() {
             </p>
             <div className="hs-rise-now mx-auto mt-7 grid max-w-3xl gap-2.5 text-left sm:grid-cols-3" style={{ ['--d' as string]: '1.1s' }}>
               <div className="rounded-xl border bg-white px-4 py-3" style={{ borderColor: LINE }}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>Déjà des avis ?</p>
-                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>App Store iOS · Export CSV · Avis collés</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>1. Collecter</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Lien, QR code, widget, App Store, CSV</p>
               </div>
               <div className="rounded-xl border bg-white px-4 py-3" style={{ borderColor: LINE }}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>Collecte continue</p>
-                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Widget léger en 1 ligne sur votre site</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>2. Afficher</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Badge de note &amp; mur d’avis sur votre site</p>
               </div>
               <div className="rounded-xl border px-4 py-3" style={{ borderColor: '#f8c9ad', background: ACCENT_SOFT }}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: ACCENT_INK }}>Ce qui en sort</p>
-                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Thèmes · Priorités sourcées · Suivi 14 j</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: ACCENT_INK }}>3. Corriger</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Priorités sourcées, réponses IA &amp; suivi</p>
               </div>
             </div>
           </div>
@@ -187,8 +187,52 @@ export function LightLanding() {
       {/* 8. Décision humaine et rapports */}
       <ReportsSection />
 
+      {/* 8b. Preuve sociale sur votre site (badge + mur d'avis) */}
+      <Section id="affichage" tone="soft">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+          <Reveal>
+            <Eyebrow>Preuve sociale</Eyebrow>
+            <h2 className={`mt-4 ${H2}`}>Affichez vos meilleurs avis sur votre site.</h2>
+            <p className="mt-5 text-base leading-relaxed" style={{ color: MUTED }}>
+              En une ligne de code, intégrez votre vraie note moyenne et les avis approuvés par leurs auteurs. Vos visiteurs sont rassurés dès la page d’accueil ou au paiement.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2 text-xs" style={{ color: MUTED }}>
+              {['Badge note moyenne', 'Mur d’avis sélectionnés', 'Accord client vérifié'].map((item) => (
+                <span key={item} className="rounded-md border bg-white px-2.5 py-1" style={{ borderColor: LINE }}>{item}</span>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal delay={0.08} variant="focus">
+            <div className={`space-y-4 border bg-white p-5 sm:p-6 ${R_CARD}`} style={{ borderColor: LINE }}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-sm" style={{ borderColor: LINE }}>
+                  <span className="font-semibold" style={{ color: ACCENT_INK }}>★★★★★ 4,8/5</span>
+                  <span style={{ color: LINE }}>·</span>
+                  <span className="text-xs" style={{ color: MUTED }}>42 avis</span>
+                  <span style={{ color: LINE }}>·</span>
+                  <span className="text-[11px] font-semibold" style={{ color: MUTED }}>Qualio</span>
+                </div>
+                <span className="rounded-md px-2 py-1 text-[11px] font-semibold" style={{ background: ACCENT_SOFT, color: ACCENT_INK }}>Exemple</span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[
+                  ['« Mise en place en 2 minutes et support ultra réactif. »', 'Camille R.'],
+                  ['« On voit tout de suite ce qui bloque nos clients. »', 'Thomas L.'],
+                ].map(([quote, author]) => (
+                  <div key={author} className="rounded-xl border p-4" style={{ borderColor: LINE, background: '#fbfbfb' }}>
+                    <p className="text-xs font-semibold" style={{ color: ACCENT_INK }}>★★★★★</p>
+                    <p className="mt-2 text-sm leading-relaxed" style={{ color: INK }}>{quote}</p>
+                    <p className="mt-3 text-xs font-semibold" style={{ color: MUTED }}>{author}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
       {/* 9. Pourquoi pas un chat IA gratuit ? : aperçu (version complète sur /produit) */}
-      <Section tone="soft">
+      <Section>
         <Reveal className="mx-auto max-w-3xl text-center">
           <h2 className={H2}>Pourquoi pas un <UnderlineWord>chat IA gratuit</UnderlineWord> ?</h2>
           <p className="mt-5 text-base leading-relaxed" style={{ color: MUTED }}>
@@ -202,7 +246,7 @@ export function LightLanding() {
       </Section>
 
       {/* 7. Pour qui : aperçu (version complète sur /produit) */}
-      <Section>
+      <Section tone="soft">
         <Reveal className="mx-auto mb-14 max-w-3xl text-center">
           <h2 className={H2}>Pensé pour ceux qui reçoivent des <UnderlineWord>avis</UnderlineWord>.</h2>
         </Reveal>

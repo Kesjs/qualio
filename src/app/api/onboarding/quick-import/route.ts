@@ -17,8 +17,10 @@ export async function POST(request: NextRequest) {
     appId?: unknown
     country?: unknown
     text?: unknown
+    mode?: unknown
   }
   const siteId = typeof body.siteId === 'string' ? body.siteId.trim() : ''
+  const isDashboardMode = body.mode === 'dashboard'
   if (!siteId) return NextResponse.json({ error: 'Projet manquant.' }, { status: 400 })
 
   const { data: site } = await supabase.from('sites').select('id').eq('id', siteId).eq('user_id', user.id).maybeSingle()
@@ -36,7 +38,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const importLimit = Math.min(capacity.remaining, ONBOARDING_IMPORT_LIMIT)
+  const importLimit = Math.min(capacity.remaining, isDashboardMode ? 50 : ONBOARDING_IMPORT_LIMIT)
 
   let reviews: PublicReview[] = []
   let importedSource = 'manual_paste'
@@ -69,7 +71,9 @@ export async function POST(request: NextRequest) {
   }
 
   const admin = getSupabaseAdminClient() as any
-  await admin.from('sites').update({ onboarding_method: 'import' }).eq('id', siteId).eq('user_id', user.id)
+  if (!isDashboardMode) {
+    await admin.from('sites').update({ onboarding_method: 'import' }).eq('id', siteId).eq('user_id', user.id)
+  }
 
   const selected = reviews.slice(0, importLimit)
   const overflowCount = Math.max(0, reviews.length - selected.length)
@@ -78,15 +82,41 @@ export async function POST(request: NextRequest) {
     user_id: user.id,
     site_id: siteId,
     source: 'csv',
+    external_id: importedSource === 'app_store' && rev.id ? `app_store:${rev.id}` : null,
     content: (rev.title ? `${rev.title} — ${rev.content}` : rev.content).slice(0, 2000),
+    rating: rev.rating,
     sentiment: rev.rating == null ? null : rev.rating <= 2 ? 'negative' : rev.rating === 3 ? 'neutral' : 'positive',
     created_at: rev.created_at,
     metadata: { imported_source: importedSource, rating: rev.rating, classification_status: 'pending' },
   }))
 
+  let finalRows = rowsToInsert
+  if (isDashboardMode && importedSource === 'app_store') {
+    const extIds = rowsToInsert.map((r) => r.external_id).filter((id): id is string => Boolean(id))
+    if (extIds.length) {
+      const { data: existingRows } = await (supabase as any)
+        .from('feedback_items')
+        .select('external_id')
+        .eq('site_id', siteId)
+        .eq('source', 'csv')
+        .in('external_id', extIds)
+      const existingSet = new Set(((existingRows ?? []) as Array<{ external_id: string | null }>).map((r) => r.external_id))
+      finalRows = rowsToInsert.filter((r) => !r.external_id || !existingSet.has(r.external_id))
+    }
+  }
+
+  if (!finalRows.length) {
+    return NextResponse.json({
+      imported: 0,
+      overflow: overflowCount,
+      limit: capacity.limit,
+      onboardingLimit: ONBOARDING_IMPORT_LIMIT,
+    })
+  }
+
   const { data: inserted, error } = await (supabase as any)
     .from('feedback_items')
-    .insert(rowsToInsert)
+    .insert(finalRows)
     .select('id, site_id, content')
 
   if (error) {
@@ -94,7 +124,7 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({
-    imported: rowsToInsert.length,
+    imported: finalRows.length,
     overflow: overflowCount,
     limit: capacity.limit,
     onboardingLimit: ONBOARDING_IMPORT_LIMIT,

@@ -3,15 +3,18 @@ export type Sentiment = 'positive' | 'neutral' | 'negative'
 export type FeedbackItem = {
   id: string
   content: string
-  source: 'manual' | 'widget' | 'csv' | string
+  source: 'manual' | 'widget' | 'public_link' | 'csv' | string
   author_name: string | null
   author_email?: string | null
   source_url?: string | null
   theme: string | null
   sentiment: Sentiment | null
   status: 'open' | 'reviewed' | 'archived'
+  rating?: number | null
+  public_consent?: boolean
+  is_featured?: boolean
   created_at: string
-  metadata?: { is_example?: boolean } | null
+  metadata?: { is_example?: boolean; rating?: number | null } | null
 }
 
 export type ThemeStat = {
@@ -75,6 +78,7 @@ export type Overview = { state: 'no_project'; project: null } | OverviewReady
 export const sourceLabels: Record<string, string> = {
   manual: 'Ajout manuel',
   widget: 'Widget',
+  public_link: 'Lien de collecte',
   csv: 'Import CSV',
 }
 

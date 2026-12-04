@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthedContext } from '@/lib/supabase/auth'
 
 const PAGE_SIZE = 50
-const SOURCES = ['manual', 'widget', 'csv']
+const SOURCES = ['manual', 'widget', 'public_link', 'csv']
 const SENTIMENTS = ['positive', 'neutral', 'negative']
 
 /** GET /api/feedback/list?siteId=&status=open|archived|all&ids=&theme=&sentiment=&source=&q=&days=&page= */
@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
   const theme = params.get('theme')
   const sentiment = params.get('sentiment')
   const source = params.get('source')
+  const featured = params.get('featured') === 'true'
   const q = (params.get('q') ?? '').trim().replace(/[%,()*\\]/g, ' ').slice(0, 100)
   const days = Number(params.get('days') ?? 0)
   const page = Math.max(0, Math.min(1000, Number(params.get('page') ?? 0) || 0))
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
 
   let query = (supabase as any)
     .from('feedback_items')
-    .select('id, content, source, author_name, author_email, source_url, theme, sentiment, status, created_at, metadata', { count: 'exact' })
+    .select('id, content, source, author_name, author_email, source_url, theme, sentiment, status, rating, public_consent, is_featured, created_at, metadata', { count: 'exact' })
     .eq('user_id', userId)
     .eq('site_id', siteId)
     .order('created_at', { ascending: false })
@@ -54,6 +55,7 @@ export async function GET(request: NextRequest) {
   else if (theme) query = query.eq('theme', theme)
   if (sentiment && SENTIMENTS.includes(sentiment)) query = query.eq('sentiment', sentiment)
   if (source && SOURCES.includes(source)) query = query.eq('source', source)
+  if (featured) query = query.eq('is_featured', true).eq('public_consent', true)
   if (q) query = query.or(`content.ilike.%${q}%,author_name.ilike.%${q}%`)
   if (days > 0) query = query.gte('created_at', new Date(Date.now() - days * 86_400_000).toISOString())
 

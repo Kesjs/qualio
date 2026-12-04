@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 
 export function GET(request: NextRequest) {
   const intakeUrl = JSON.stringify(new URL('/api/feedback/intake', request.url).toString())
+  const consentUrl = JSON.stringify(new URL('/api/feedback/consent', request.url).toString())
   const eventUrl = JSON.stringify(new URL('/api/visitor-events', request.url).toString())
   const script = `(() => {
   const current = document.currentScript;
@@ -35,6 +36,7 @@ export function GET(request: NextRequest) {
     window.visualViewport?.addEventListener('scroll', syncViewport);
     const shadow = host.attachShadow({ mode: 'open' });
     const apiUrl = ${intakeUrl};
+    const consentApiUrl = ${consentUrl};
     const eventApiUrl = ${eventUrl};
     const sessionId = window.sessionStorage.getItem('qualio_session_id') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
     window.sessionStorage.setItem('qualio_session_id', sessionId);
@@ -92,6 +94,11 @@ export function GET(request: NextRequest) {
         .qualio-success-icon svg { width: 24px; height: 24px; }
         .qualio-success strong { color: #111827; font-size: 15px; }
         .qualio-success p { margin: 0; color: #6b7280; font-size: 13px; }
+        .qualio-consent-box { width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; text-align: left; }
+        .qualio-consent-box[hidden] { display: none; }
+        .qualio-consent-label { display: flex !important; align-items: flex-start; gap: 8px; margin: 0 !important; font-size: 12px !important; line-height: 1.45; color: #374151 !important; cursor: pointer; }
+        .qualio-consent-check { width: 15px !important; height: 15px !important; margin: 2px 0 0 !important; flex-shrink: 0; accent-color: var(--qualio-accent, #c2410c); }
+        .qualio-consent-status { display: block; margin-top: 4px; padding-left: 23px; font-size: 11px; color: #6b7280; }
         @keyframes qualio-success-in { from { transform: scale(.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         @keyframes qualio-panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .qualio-panel:not([hidden]) { animation: qualio-panel-in .18s cubic-bezier(.16, 1, .3, 1) both; }
@@ -132,7 +139,7 @@ export function GET(request: NextRequest) {
           <button class="qualio-submit" type="submit"><span class="qualio-submit-label"></span><svg class="qualio-submit-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg><span class="qualio-submit-dots" hidden aria-hidden="true"><i></i><i></i><i></i></span></button>
           <div class="qualio-status" role="status" aria-live="polite"></div>
         </form>
-        <div class="qualio-success" hidden role="status" aria-live="polite"><div class="qualio-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6" /></svg></div><strong class="qualio-success-title"></strong><p class="qualio-success-copy"></p></div>
+        <div class="qualio-success" hidden role="status" aria-live="polite"><div class="qualio-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6" /></svg></div><strong class="qualio-success-title"></strong><p class="qualio-success-copy"></p><div class="qualio-consent-box" hidden><label class="qualio-consent-label"><input type="checkbox" class="qualio-consent-check"><span>J’accepte que mon avis soit affiché sur le site.</span></label><span class="qualio-consent-status"></span></div></div>
       </section>
     \`;
 
@@ -147,6 +154,10 @@ export function GET(request: NextRequest) {
     const submitDots = shadow.querySelector('.qualio-submit-dots');
     const status = shadow.querySelector('.qualio-status');
     const success = shadow.querySelector('.qualio-success');
+    const consentBox = shadow.querySelector('.qualio-consent-box');
+    const consentCheck = shadow.querySelector('.qualio-consent-check');
+    const consentStatus = shadow.querySelector('.qualio-consent-status');
+    let activeConsentToken = null;
     if (!button || !buttonLabel || !panel || !close || !form || !submit || !submitLabel || !submitDots || !status || !success) return;
     if (requestedPosition === 'left') {
       button.style.right = 'auto'; button.style.left = 'max(16px, env(safe-area-inset-left))';
@@ -220,6 +231,10 @@ export function GET(request: NextRequest) {
       }
       if (open && !success.hidden) {
         success.hidden = true;
+        if (consentBox) consentBox.hidden = true;
+        if (consentCheck) consentCheck.checked = false;
+        if (consentStatus) consentStatus.textContent = '';
+        activeConsentToken = null;
         form.hidden = false;
         status.textContent = '';
         submitLabel.textContent = applyLanguage().submit;
@@ -266,7 +281,8 @@ export function GET(request: NextRequest) {
       try {
         track('feedback_submitted');
         const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, content: data.get('content'), rating: data.get('rating'), authorName: data.get('authorName'), authorEmail: data.get('authorEmail'), sourceUrl: window.location.href, honeypot: data.get('honeypot') }) });
-        if (!response.ok) { const payload = await response.json().catch(() => ({})); throw new Error(payload.error || 'Votre avis n’a pas pu être envoyé.'); }
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) { throw new Error(payload.error || 'Votre avis n’a pas pu être envoyé.'); }
         form.reset();
         if (ratingInput) ratingInput.value = '';
         if (selectVal) selectVal.textContent = '— Sans note';
@@ -279,7 +295,14 @@ export function GET(request: NextRequest) {
         }
         form.hidden = true;
         success.hidden = false;
-        window.setTimeout(() => setOpen(false), 1300);
+        if (payload.consentToken && consentBox && consentCheck) {
+          activeConsentToken = payload.consentToken;
+          consentBox.hidden = false;
+          consentCheck.checked = false;
+          if (consentStatus) consentStatus.textContent = '';
+        } else {
+          window.setTimeout(() => setOpen(false), 1300);
+        }
       } catch (error) {
         status.classList.add('error');
         status.textContent = error instanceof Error ? error.message : 'Votre avis n’a pas pu être envoyé. Réessayez.';
@@ -290,6 +313,22 @@ export function GET(request: NextRequest) {
         submitDots.hidden = true;
       }
     });
+    if (consentCheck) {
+      consentCheck.addEventListener('change', async () => {
+        if (!activeConsentToken) return;
+        consentCheck.disabled = true;
+        try {
+          const res = await fetch(consentApiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: activeConsentToken, consent: consentCheck.checked }) });
+          if (!res.ok) throw new Error();
+          if (consentStatus) consentStatus.textContent = consentCheck.checked ? 'Accord enregistré, merci !' : 'Votre avis restera privé.';
+        } catch {
+          consentCheck.checked = !consentCheck.checked;
+          if (consentStatus) consentStatus.textContent = 'Impossible d’enregistrer votre choix.';
+        } finally {
+          consentCheck.disabled = false;
+        }
+      });
+    }
     document.body.appendChild(host);
     window.qualioWidget = {
       open: () => setOpen(true),

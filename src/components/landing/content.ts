@@ -1,6 +1,6 @@
 /** Textes de la landing (document de lancement V1, chapitre 4). Rien ici qui ne soit branché. */
 
-export const REASSURANCE = ['Prêt en quelques minutes', 'Dès 3 avis', 'App Store, CSV, avis collés ou widget', 'Chaque conseil est sourcé', 'Sans carte bancaire']
+export const REASSURANCE = ['Prêt en quelques minutes', 'Lien & QR code inclus', 'Badge & mur d’avis', 'Priorités & réponses IA', 'Sans carte bancaire']
 
 export const PROBLEMS = [
   ['Éparpillés', 'Un CSV ici, des avis App Store ou Google là, un message dans le support. Personne n’a la vue d’ensemble.'],
@@ -58,24 +58,29 @@ export const AUDIENCES = [
 
 /** Chaque ligne doit rester vraie : si une fonction n'est pas branchée, on retire la ligne. */
 export const COMPARISON = [
+  ['Lien de collecte + QR code', 'Non', 'Oui, inclus dès le Gratuit'],
+  ['Badge de note & mur d’avis sur votre site', 'Non', 'Oui (3 avis en Gratuit, 12 en Pro)'],
   ['Avis cités à l’appui de chaque conseil', 'Selon ce que vous lui demandez', 'Oui, toujours'],
+  ['Réponses IA prêtes à envoyer aux avis', 'À rédiger et recopier', 'Oui, en 1 clic (10 à 500/mois)'],
   ['Mémoire des avis d’une semaine à l’autre', 'Non, il faut tout recoller', 'Oui'],
   ['Collecte continue sur votre site', 'Non', 'Oui, avec le widget'],
-  ['Rappel chaque semaine', 'Non', 'Oui, par email (Pro et Agence)'],
-  ['Alerte quand un thème négatif augmente', 'Non', 'Oui (Pro et Agence)'],
+  ['Rappel chaque semaine & alerte de hausse', 'Non', 'Oui, par email (Pro et Agence)'],
   ['Effet de vos décisions sur les avis', 'Non', 'Oui, avec le suivi des tendances'],
-  ['Suivi de ce que vous avez accepté ou écarté', 'Non', 'Oui (Pro et Agence)'],
   ['Partage d’une tâche avec ses avis à l’appui', 'À recopier à la main', 'Oui : copie, e-mail, CSV ; lien et PDF avec Pro'],
 ] as const
 
 export const FAQ = [
   {
     q: 'Faut-il installer quelque chose sur mon site ?',
-    a: 'Seulement si vous voulez le widget : vous copiez un script et le placez dans votre site, sans modifier votre code. Sinon, rien à installer.',
+    a: 'Non pour commencer : vous pouvez partager votre lien de collecte / QR code, importer un CSV ou analyser une app App Store. Pour afficher le widget ou le mur d’avis sur votre site, il suffit de coller une ligne de script.',
+  },
+  {
+    q: 'Puis-je afficher mes avis sur mon site ?',
+    a: 'Oui. Vous choisissez les avis à mettre en avant (uniquement ceux dont l’auteur a donné son accord), et vous collez un badge de note moyenne et/ou un mur d’avis sur votre site. Le badge affiche toujours la vraie moyenne de toutes vos notes.',
   },
   {
     q: 'Puis-je importer mes anciens avis ?',
-    a: 'Oui, par import CSV. Vos avis passés gardent leur date, leur source et leur contexte, et sont analysés avec les nouveaux.',
+    a: 'Oui, par import CSV, recherche App Store iOS ou copier-coller. Vos avis passés gardent leur date et sont analysés avec les nouveaux.',
   },
   {
     q: 'Comment savoir d’où vient une synthèse ?',
@@ -83,20 +88,19 @@ export const FAQ = [
   },
   {
     q: 'L’IA décide-t-elle à ma place ?',
-    a: 'Non. Qualio propose des recommandations sourcées. Votre équipe accepte, reporte ou écarte chacune d’elles.',
+    a: 'Non. Qualio propose des recommandations sourcées et des brouillons de réponses. Votre équipe garde toujours la main.',
   },
   {
     q: 'Combien coûte le plan gratuit ?',
-    a: 'Rien, sans limite de durée. Il inclut 1 projet, 50 avis analysés, 2 synthèses manuelles sur 30 jours, le widget, l’import CSV et la saisie manuelle.',
+    a: 'Rien, sans limite de durée. Il inclut 1 projet, 50 avis analysés, le lien de collecte + QR code, le badge de note + mur de 3 avis, 10 réponses IA/mois et 2 synthèses manuelles sur 30 jours.',
   },
   {
     q: 'Que se passe-t-il si je dépasse 50 avis ?',
     a: 'Les avis reçus restent conservés. Ce qui dépasse la capacité analysée du plan Gratuit passe en lecture seule jusqu’à votre changement de plan. Rien n’est perdu.',
   },
   {
-    // À confirmer avec les conditions du fournisseur d'IA choisi avant publication (doc 4.2), et à répéter dans la page Confidentialité.
     q: 'Mes avis restent-ils privés ?',
-    a: 'Vos avis ne sont visibles que de vous. Pour écrire les recommandations, ils sont envoyés à un fournisseur d’IA, uniquement pour cet usage.',
+    a: 'Vos avis ne sont visibles que de vous, sauf ceux que vous choisissez explicitement d’afficher sur votre site après accord de leur auteur.',
   },
   {
     q: 'Que se passe-t-il si je quitte Pro ?',

@@ -24,3 +24,5 @@ Qualio transforme des avis clients en décisions vérifiables. Une personne impo
 3. Une action vide possède un état de chargement, vide, erreur, succès et désactivé.
 4. Les suppressions demandent confirmation et les migrations destructrices restent séparées.
 5. Les témoignages, chiffres d’usage et résultats clients ne sont pas inventés.
+6. Pas de tri préalable avant un lien d’avis externe (Google, Trustpilot, App Store) : s’il est proposé, il l’est à tout le monde quelle que soit la note.
+7. Tout badge de note public calcule la vraie moyenne sur l’ensemble des avis notés ; tout mur public s’intitule « Avis sélectionnés » et requiert l’accord explicite de l’auteur.

@@ -21,6 +21,7 @@ type FeedbackUpdatePayload = {
   ids?: string[]
   status?: 'open' | 'reviewed' | 'archived'
   theme?: string | null
+  isFeatured?: boolean
 }
 
 /** Date saisie : AAAA-MM-JJ (midi UTC pour éviter tout décalage) ou ISO, sans date future ni antérieure à 2000. */
@@ -139,6 +140,23 @@ export async function PATCH(request: NextRequest) {
     updates.status = body.status
   }
   if (body.theme !== undefined) updates.theme = cleanText(body.theme, 80) || null
+  if (typeof body.isFeatured === 'boolean') {
+    if (body.isFeatured) {
+      const targetIds = ids.length ? ids : [id]
+      const { data: consentedRows, error: consentError } = await (supabase as any)
+        .from('feedback_items')
+        .select('id, public_consent')
+        .in('id', targetIds)
+        .eq('user_id', user.id)
+      if (consentError) return NextResponse.json({ error: consentError.message }, { status: 500 })
+      const rows = (consentedRows ?? []) as Array<{ id: string; public_consent: boolean }>
+      if (!rows.length || rows.some((row) => !row.public_consent)) {
+        return NextResponse.json({ error: 'L’auteur n’a pas donné son accord pour l’affichage public.' }, { status: 400 })
+      }
+    }
+    updates.is_featured = body.isFeatured
+    updates.featured_at = body.isFeatured ? new Date().toISOString() : null
+  }
   if (!Object.keys(updates).length) return NextResponse.json({ error: 'No changes provided' }, { status: 400 })
 
   if (ids.length) {
