@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { animate, motion, useInView, useReducedMotion } from 'framer-motion'
 import { ArrowDown, ArrowRight, Check, QrCode, Sparkles, TrendingDown } from 'lucide-react'
-import { ACCENT, ACCENT_INK, ACCENT_SOFT, INK, LINE, MUTED, R_CARD, SOFT } from './tokens'
+import { ACCENT_INK, ACCENT_SOFT, INK, LINE, MUTED, R_CARD, SOFT } from './tokens'
 
 /*
  * Scène produit du hero (Collecter → Afficher → Corriger avec l'IA).
@@ -13,6 +13,15 @@ import { ACCENT, ACCENT_INK, ACCENT_SOFT, INK, LINE, MUTED, R_CARD, SOFT } from 
  */
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const
+
+function Stars({ count, color }: { count: number; color: string }) {
+  return (
+    <span className="inline-flex items-center tracking-[0.04em]" aria-hidden="true">
+      <span style={{ color }}>{'★'.repeat(count)}</span>
+      {count < 5 && <span style={{ color: '#d4d4d8' }}>{'★'.repeat(5 - count)}</span>}
+    </span>
+  )
+}
 
 function CountScore({ active, reduce }: { active: boolean; reduce: boolean }) {
   const [score, setScore] = useState(reduce ? 4.8 : 0)
@@ -87,7 +96,7 @@ export function HeroScene() {
     <div
       ref={ref}
       role="img"
-      aria-label="Aperçu du fonctionnement de Qualio en trois étapes : collecter vos avis (lien, QR code, widget, App Store ou CSV), afficher votre vraie note et vos meilleurs avis avec accord sur votre site, puis corriger en priorité grâce à l’IA et suivre la baisse des plaintes."
+      aria-label="Aperçu du fonctionnement de Qualio pour site, boutique en ligne ou application : 1. Collecter vos avis (lien, QR code, widget, Google, App Store, CSV), 2. Afficher votre vraie note et vos meilleurs avis avec accord sur votre site, 3. Corriger en priorité grâce à l’IA, rédiger la réponse et suivre la baisse des plaintes."
       className={`overflow-hidden border bg-[#fbfbfb] p-4 sm:p-6 lg:p-7 ${R_CARD}`}
       style={{ borderColor: LINE }}
     >
@@ -97,12 +106,12 @@ export function HeroScene() {
           <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
-          <span className="ml-2 font-mono text-[11px] font-medium" style={{ color: MUTED }}>
-            tryqualio.pro · Vue d’ensemble
+          <span className="ml-2 text-xs font-medium" style={{ color: MUTED }}>
+            Pour site, boutique en ligne ou app
           </span>
         </div>
         <span
-          className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+          className="whitespace-nowrap rounded-md px-2.5 py-0.5 text-[11px] font-semibold"
           style={{ background: ACCENT_SOFT, color: ACCENT_INK }}
         >
           Collecter · Afficher · Corriger
@@ -118,17 +127,21 @@ export function HeroScene() {
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>
+              <span className="whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>
                 1. Collecter
               </span>
               <QrCode size={14} style={{ color: MUTED }} aria-hidden="true" />
             </div>
 
+            <p className="mt-2 text-xs leading-relaxed" style={{ color: MUTED }}>
+              Récoltez vos avis après une vente ou importez l’existant.
+            </p>
+
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {['Lien /avis', 'QR code', 'Widget', 'App Store · CSV'].map((src) => (
+              {['Lien /avis', 'QR code', 'Widget', 'Google · App Store · CSV'].map((src) => (
                 <span
                   key={src}
-                  className="rounded-md border px-2 py-0.5 text-[11px] font-medium"
+                  className="whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium"
                   style={{ borderColor: LINE, background: SOFT, color: INK }}
                 >
                   {src}
@@ -143,8 +156,10 @@ export function HeroScene() {
                 style={{ borderColor: '#bbf7d0', background: '#f0fdf4' }}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-semibold text-emerald-700">★★★★★ 5/5</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-emerald-800">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                    <Stars count={5} color="#15803d" /> 5/5
+                  </span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-emerald-800">
                     <Check size={11} strokeWidth={2.5} /> Accord site
                   </span>
                 </div>
@@ -159,7 +174,9 @@ export function HeroScene() {
                 style={{ borderColor: '#f8c9ad', background: '#fffaf6' }}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-semibold" style={{ color: ACCENT_INK }}>★★☆☆☆ 2/5</span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: ACCENT_INK }}>
+                    <Stars count={2} color={ACCENT_INK} /> 2/5
+                  </span>
                   <span style={{ color: MUTED }}>Privé</span>
                 </div>
                 <p className="mt-1 text-xs font-medium" style={{ color: INK }}>
@@ -180,20 +197,24 @@ export function HeroScene() {
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>
-                2. Afficher sur votre site
+              <span className="whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>
+                2. Afficher
               </span>
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold" style={{ background: SOFT, color: MUTED }}>
+              <span className="whitespace-nowrap rounded px-2 py-0.5 text-[10px] font-semibold" style={{ background: SOFT, color: MUTED }}>
                 Badge + Mur
               </span>
             </div>
+
+            <p className="mt-2 text-xs leading-relaxed" style={{ color: MUTED }}>
+              Votre vraie note et vos meilleurs avis s’affichent sur votre site.
+            </p>
 
             {/* Badge note réelle */}
             <div
               className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl border bg-white px-3 py-2 text-xs shadow-sm"
               style={{ borderColor: LINE, color: INK }}
             >
-              <span style={{ color: ACCENT_INK }}>★★★★★</span>
+              <Stars count={5} color={ACCENT_INK} />
               <CountScore active={active} reduce={reduce} />
             </div>
 
@@ -204,8 +225,8 @@ export function HeroScene() {
               style={{ borderColor: LINE, background: '#fbfbfb' }}
             >
               <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-semibold" style={{ color: ACCENT_INK }}>★★★★★</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                <Stars count={5} color={ACCENT_INK} />
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                   <Check size={10} strokeWidth={2.5} /> Accord vérifié
                 </span>
               </div>
@@ -219,7 +240,7 @@ export function HeroScene() {
           </div>
 
           <p className="mt-3 text-[11px]" style={{ color: MUTED }}>
-            Seuls les avis approuvés sont affichés.
+            Uniquement avec l’accord de l’auteur.
           </p>
         </motion.section>
 
@@ -233,22 +254,30 @@ export function HeroScene() {
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: ACCENT_INK }}>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: ACCENT_INK }}>
                 <Sparkles size={12} aria-hidden="true" />
                 3. Corriger avec l’IA
               </span>
-              <span className="rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold" style={{ background: ACCENT_SOFT, color: ACCENT_INK }}>
+              <span className="whitespace-nowrap rounded px-2 py-0.5 font-mono text-[10px] font-semibold" style={{ background: ACCENT_SOFT, color: ACCENT_INK }}>
                 14 avis cités
               </span>
             </div>
 
-            <div className="mt-3.5 rounded-lg border p-3" style={{ borderColor: LINE, background: '#fffaf6' }}>
+            <p className="mt-2 text-xs leading-relaxed" style={{ color: MUTED }}>
+              L’IA classe tout, dit quoi corriger, rédige la réponse et suit l’effet.
+            </p>
+
+            <div className="mt-3 rounded-lg border p-3" style={{ borderColor: LINE, background: '#fffaf6' }}>
               <p className="text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ color: MUTED }}>
                 Priorité n° 1 · Facturation
               </p>
               <p className="mt-1 text-xs font-semibold leading-snug" style={{ color: INK }}>
                 Rendre les factures visibles dès le menu du compte.
               </p>
+              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold">
+                <span className="rounded px-2 py-0.5 text-white" style={{ background: ACCENT_INK }}>Accepter</span>
+                <span className="rounded border bg-white px-2 py-0.5" style={{ borderColor: LINE, color: MUTED }}>Plus tard</span>
+              </div>
             </div>
 
             <motion.div
@@ -257,7 +286,7 @@ export function HeroScene() {
               style={{ borderColor: LINE, background: SOFT }}
             >
               <span className="font-medium" style={{ color: INK }}>Réponse au 2/5</span>
-              <span className="inline-flex items-center gap-1 font-semibold" style={{ color: ACCENT_INK }}>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold" style={{ color: ACCENT_INK }}>
                 <Check size={12} strokeWidth={2.5} /> Réponse IA prête
               </span>
             </motion.div>
@@ -267,10 +296,10 @@ export function HeroScene() {
             {...anim(2.2, 8)}
             className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-900"
           >
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
               <TrendingDown size={13} aria-hidden="true" /> −60 % de plaintes
             </span>
-            <span className="font-mono tabular-nums">★ 3,1 → 4,4</span>
+            <span className="whitespace-nowrap font-mono tabular-nums">★ 3,1 → 4,4</span>
           </motion.div>
         </motion.section>
       </div>
