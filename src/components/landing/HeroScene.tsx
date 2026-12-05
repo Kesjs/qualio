@@ -1,251 +1,278 @@
 'use client'
 
-import { useRef } from 'react'
-import type { CSSProperties } from 'react'
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { Check } from 'lucide-react'
-import { ACCENT, ACCENT_INK, ACCENT_SOFT, INK, LINE, MUTED, SAGE } from './tokens'
+import { useEffect, useRef, useState } from 'react'
+import { animate, motion, useInView, useReducedMotion } from 'framer-motion'
+import { ArrowDown, ArrowRight, Check, QrCode, Sparkles, TrendingDown } from 'lucide-react'
+import { ACCENT, ACCENT_INK, ACCENT_SOFT, INK, LINE, MUTED, R_CARD, SOFT } from './tokens'
 
 /*
- * Scène du hero : les avis arrivent, Qualio en tire un thème (« Facturation », 14 avis),
- * puis une recommandation apparaît. Remplace l'ancienne image PNG de 1,7 Mo.
- *
- *  - Tout est en HTML/SVG : net à toutes les tailles, texte réel, quelques Ko.
- *  - Entrée jouée UNE SEULE fois, ~4 s, quand la scène entre à l'écran (pas de boucle).
- *    Les animations sont en CSS pur (classes `hs-*` dans globals.css) : aucun re-render React.
- *  - Au défilement : léger parallaxe (décor, halo, scène). Transforms seulement, jamais sur
- *    les éléments animés en CSS (calques séparés).
- *  - « Réduire les animations » : état final immédiat, parallaxe coupé.
- *  - Aucune information ne passe uniquement par le mouvement (état final lisible, aria-label).
- *  - Grand écran : scène horizontale mise à l'échelle avec les unités `cqw` (pas de JS de mesure).
- *    Petit écran : version verticale, 3 avis → thème → recommandation.
+ * Scène produit du hero (Collecter → Afficher → Corriger avec l'IA).
+ *  - Jouée une seule fois (~2,6 s) à l'entrée à l'écran, sans boucle ni audio requis.
+ *  - « Réduire les animations » : état final immédiat.
+ *  - Empilée verticalement sur mobile, en 3 colonnes reliées sur grand écran.
  */
 
-type Review = { who: string; stars: number; text: string; hit: boolean }
+const EASE_OUT = [0.16, 1, 0.3, 1] as const
 
-const REVIEWS: readonly Review[] = [
-  { who: 'K', stars: 3, text: '« Je ne trouve pas la facturation »', hit: true },
-  { who: 'M', stars: 2, text: '« Où sont mes factures ? »', hit: true },
-  { who: 'S', stars: 5, text: '« Livraison rapide, merci ! »', hit: false },
-  { who: 'J', stars: 2, text: '« Paiement refusé deux fois »', hit: false },
-]
+function CountScore({ active, reduce }: { active: boolean; reduce: boolean }) {
+  const [score, setScore] = useState(reduce ? 4.8 : 0)
+  const [count, setCount] = useState(reduce ? 42 : 0)
 
-/** Repères de la scène large, en % de la scène (3:1,5). Le SVG utilise le même rapport (1000 × 667). */
-const BUBBLE_LEFT = 5
-const BUBBLE_W = 27
-const BUBBLE_H = 18
-const BUBBLE_TOPS = [7, 28, 49, 70] as const
-const THEME = { left: 40, top: 33, w: 30, h: 28 } as const
-const RECO = { left: 73, top: 33, w: 24, h: 28 } as const
-const VB_W = 1000
-const VB_H = 667
+  useEffect(() => {
+    if (!active) return
+    if (reduce) {
+      setScore(4.8)
+      setCount(42)
+      return
+    }
+    const c1 = animate(0, 4.8, {
+      duration: 0.75,
+      delay: 0.9,
+      ease: EASE_OUT,
+      onUpdate: (v) => setScore(Math.round(v * 10) / 10),
+    })
+    const c2 = animate(0, 42, {
+      duration: 0.75,
+      delay: 0.9,
+      ease: EASE_OUT,
+      onUpdate: (v) => setCount(Math.round(v)),
+    })
+    return () => {
+      c1.stop()
+      c2.stop()
+    }
+  }, [active, reduce])
 
-const GREEN_INK = '#4f6b43'
-const GREEN_SOFT = '#e4ebde'
-const CARD_SHADOW = '0 .8em 2em -1.2em rgba(24,24,27,.35)'
-
-type Vars = CSSProperties & { [key: `--${string}`]: string | number }
-const vars = (d: number, dur?: number, extra: CSSProperties = {}): Vars => ({
-  '--d': `${d}s`,
-  ...(dur ? { '--dur': `${dur}s` } : {}),
-  ...extra,
-})
-
-function Stars({ n, hit }: { n: number; hit: boolean }) {
   return (
-    <span style={{ fontSize: '.9em', letterSpacing: '.08em', color: hit ? ACCENT : SAGE }}>
-      {'★'.repeat(n)}
-      <span style={{ color: '#dcdce0' }}>{'★'.repeat(5 - n)}</span>
-    </span>
+    <>
+      <span className="font-mono font-bold tabular-nums">{score.toFixed(1).replace('.', ',')}/5</span>
+      <span style={{ color: LINE }}>·</span>
+      <span className="text-xs tabular-nums" style={{ color: MUTED }}>
+        {count} avis
+      </span>
+    </>
   )
 }
 
-function Bubble({ r, delay, className, style }: { r: Review; delay: number; className: string; style?: CSSProperties }) {
+function StepConnector({ delay, active, reduce }: { delay: number; active: boolean; reduce: boolean }) {
   return (
-    <div
-      className={`hs-a hs-in-left hs-card ${className}`}
-      style={vars(delay, undefined, {
-        ...style,
-        border: `1px solid ${r.hit ? '#f8c9ad' : LINE}`,
-        borderRadius: '1.1em',
-        padding: '.8em 1em',
-        boxShadow: CARD_SHADOW,
-      })}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '.6em' }}>
-        <span
-          style={{
-            display: 'grid', placeItems: 'center', width: '1.9em', height: '1.9em', borderRadius: '50%',
-            fontSize: '.8em', fontWeight: 700,
-            background: r.hit ? ACCENT_SOFT : '#eef0ea', color: r.hit ? ACCENT_INK : '#5f6b57',
-          }}
-        >
-          {r.who}
-        </span>
-        <Stars n={r.stars} hit={r.hit} />
-      </div>
-      <p style={{ margin: '.5em 0 0', fontSize: '.95em', fontWeight: 600, lineHeight: 1.3, color: INK, textWrap: 'balance' }}>{r.text}</p>
+    <div className="flex items-center justify-center py-1 lg:px-1 lg:py-0" aria-hidden="true">
+      <motion.span
+        initial={reduce ? false : { opacity: 0, scale: 0.8 }}
+        animate={active ? { opacity: 1, scale: 1 } : undefined}
+        transition={{ duration: 0.35, delay, ease: EASE_OUT }}
+        className="flex h-8 w-8 items-center justify-center rounded-full border bg-white shadow-sm"
+        style={{ borderColor: '#f8c9ad', color: ACCENT_INK }}
+      >
+        <ArrowRight size={15} className="hidden lg:block" />
+        <ArrowDown size={15} className="block lg:hidden" />
+      </motion.span>
     </div>
   )
 }
 
-function ThemeCard({ delay, className, style }: { delay: number; className: string; style?: CSSProperties }) {
-  return (
-    <div
-      className={`hs-a hs-pop hs-card ${className}`}
-      style={vars(delay, undefined, {
-        ...style,
-        border: '1px solid #f8c9ad',
-        borderRadius: '1.2em',
-        padding: '1.1em 1.3em',
-        boxShadow: '0 1.2em 3em -1.4em rgba(238,96,24,.55)',
-      })}
-    >
-      <p style={{ margin: 0, fontSize: '.72em', fontWeight: 700, letterSpacing: '.1em', color: ACCENT_INK }}>ANALYSE / THÈME</p>
-      <p style={{ margin: '.3em 0 0', fontSize: '1.55em', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.1, color: INK }}>Facturation</p>
-      <p style={{ margin: '.35em 0 0', fontSize: '.85em', color: MUTED }}>
-        <span className="hs-a hs-count" style={vars(delay + 0.1, 1)} /> avis concernés
-      </p>
-    </div>
-  )
-}
+export function HeroScene() {
+  const ref = useRef<HTMLDivElement>(null)
+  const reduce = Boolean(useReducedMotion())
+  const inView = useInView(ref, { once: true, amount: 0.2 })
+  const active = reduce || inView
 
-function RecoCard({ delay, className, style }: { delay: number; className: string; style?: CSSProperties }) {
-  return (
-    <div
-      className={`hs-a hs-pop hs-card ${className}`}
-      style={vars(delay, undefined, {
-        ...style,
-        border: `1px solid ${LINE}`,
-        borderRadius: '1.2em',
-        padding: '1.1em 1.2em',
-        boxShadow: CARD_SHADOW,
-      })}
-    >
-      <svg className="hs-spark" viewBox="0 0 30 30" width="3em" height="3em" fill="none" aria-hidden="true">
-        {['M6 16 V9', 'M10.6 17.4 L14.6 11.7', 'M13.5 21.3 L20.1 18.9'].map((d, i) => (
-          <path key={d} d={d} pathLength={1} className="hs-a hs-draw hs-line" style={vars(delay + 0.6 + i * 0.1, 0.35)} stroke={ACCENT} strokeWidth="2" strokeLinecap="round" />
-        ))}
-      </svg>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '.6em' }}>
-        <span className="hs-a hs-check" style={vars(delay + 0.4, 0.4, { display: 'grid', placeItems: 'center', flexShrink: 0, width: '1.8em', height: '1.8em', borderRadius: '.5em', background: GREEN_SOFT, color: GREEN_INK })}>
-          <Check size="1.1em" strokeWidth={3} />
-        </span>
-        <span style={{ fontSize: '.72em', fontWeight: 700, letterSpacing: '.06em', whiteSpace: 'nowrap', color: GREEN_INK }}>RECOMMANDATION</span>
-      </div>
-      <p style={{ margin: '.7em 0 0', fontSize: '1em', fontWeight: 700, lineHeight: 1.25, color: INK }}>Rendre la facturation visible dans le menu</p>
-    </div>
-  )
-}
-
-/** Positionnement en % de la scène large. */
-const box = (b: { left: number; top: number; w: number; h: number }): CSSProperties => ({
-  left: `${b.left}%`, top: `${b.top}%`, width: `${b.w}%`, height: `${b.h}%`,
-})
-
-const centerY = (top: number, h: number) => ((top + h / 2) / 100) * VB_H
-const THEME_X = (THEME.left / 100) * VB_W
-const THEME_Y = centerY(THEME.top, THEME.h)
-const BUBBLE_X = ((BUBBLE_LEFT + BUBBLE_W) / 100) * VB_W
-
-/* Calendrier de la scène large (secondes) */
-const T = { bubble: (i: number) => 0.15 + i * 0.28, line: (i: number) => 1.2 + i * 0.12, theme: 1.9, arrow: 2.8, reco: 3.1 }
-
-export function HeroScene({ replayKey }: { replayKey?: number }) {
-  const rootRef = useRef<HTMLDivElement>(null)
-  const inViewPlaying = useInView(rootRef, { once: true, amount: 0.3 })
-  const playing = replayKey ? true : inViewPlaying
-  const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: rootRef, offset: ['start end', 'end start'] })
-  const decorY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [36, -36])
-  const haloY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-18, 18])
-  const sceneY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [10, -10])
+  const anim = (delay: number, y = 12) => ({
+    initial: reduce ? false : { opacity: 0, y },
+    animate: active ? { opacity: 1, y: 0 } : undefined,
+    transition: { duration: 0.45, delay, ease: EASE_OUT },
+  })
 
   return (
     <div
-      key={replayKey ?? 'default'}
-      ref={rootRef}
+      ref={ref}
       role="img"
-      aria-label="Animation : des avis clients arrivent, Qualio en tire le thème « Facturation » (14 avis concernés), puis propose la recommandation « Rendre la facturation visible dans le menu »."
-      className={`hs-stage ${playing ? 'hs-play' : ''}`}
+      aria-label="Aperçu du fonctionnement de Qualio en trois étapes : collecter vos avis (lien, QR code, widget, App Store ou CSV), afficher votre vraie note et vos meilleurs avis avec accord sur votre site, puis corriger en priorité grâce à l’IA et suivre la baisse des plaintes."
+      className={`overflow-hidden border bg-[#fbfbfb] p-4 sm:p-6 lg:p-7 ${R_CARD}`}
+      style={{ borderColor: LINE }}
     >
-      {/* ───── Grand écran : scène horizontale ───── */}
-      <div className="hs-desktop" aria-hidden="true">
-        <div className="hs-scene" style={{ borderColor: LINE }}>
-          <motion.div className="hs-layer" style={{ y: decorY }}>
-            <span className="hs-arc" style={{ right: '-9%', top: '-34%', width: '42%', border: '4cqw solid #fdeadb' }} />
-            <span className="hs-arc" style={{ left: '-8%', bottom: '-38%', width: '34%', border: '3cqw solid #e9ece4' }} />
-          </motion.div>
-
-          <div className="hs-halo-pos" style={{ left: `${THEME.left + THEME.w / 2}%`, top: `${THEME.top + THEME.h / 2}%`, width: '46%' }}>
-            <motion.div className="hs-halo" style={{ y: haloY }} />
-          </div>
-          <span
-            className="hs-a hs-ring"
-            style={vars(T.theme + 0.1, 1.2, { left: `${THEME.left + THEME.w / 2}%`, top: `${THEME.top + THEME.h / 2}%`, width: '30%' })}
-          />
-
-          <motion.div className="hs-layer" style={{ y: sceneY }}>
-            <svg className="hs-lines" viewBox={`0 0 ${VB_W} ${VB_H}`} fill="none">
-              {BUBBLE_TOPS.map((top, i) => {
-                const y = centerY(top, BUBBLE_H)
-                const hit = REVIEWS[i].hit
-                const stroke = hit ? ACCENT : SAGE
-                return (
-                  <g key={top}>
-                    <path
-                      d={`M${BUBBLE_X} ${y} C ${BUBBLE_X + 45} ${y}, ${THEME_X - 45} ${THEME_Y}, ${THEME_X} ${THEME_Y}`}
-                      pathLength={1}
-                      className={`hs-a hs-draw hs-line ${hit ? '' : 'hs-line--dim'}`}
-                      style={vars(T.line(i), 0.6)}
-                      stroke={stroke}
-                      strokeWidth={hit ? 2.6 : 2}
-                      strokeLinecap="round"
-                    />
-                    <circle className="hs-a hs-fade" style={vars(T.line(i), 0.3)} cx={BUBBLE_X} cy={y} r={4.5} fill={stroke} />
-                  </g>
-                )
-              })}
-              <circle className="hs-a hs-fade" style={vars(T.line(3), 0.3)} cx={THEME_X} cy={THEME_Y} r={5} fill={ACCENT} />
-              <path d={`M${THEME_X + (THEME.w / 100) * VB_W} ${THEME_Y} H ${(RECO.left / 100) * VB_W - 4}`} pathLength={1} className="hs-a hs-draw hs-line" style={vars(T.arrow, 0.4)} stroke={ACCENT} strokeWidth={2.6} strokeLinecap="round" />
-              <path
-                d={`M${(RECO.left / 100) * VB_W - 12} ${THEME_Y - 7} L ${(RECO.left / 100) * VB_W - 3} ${THEME_Y} L ${(RECO.left / 100) * VB_W - 12} ${THEME_Y + 7}`}
-                pathLength={1}
-                className="hs-a hs-draw hs-line"
-                style={vars(T.arrow + 0.3, 0.25)}
-                stroke={ACCENT}
-                strokeWidth={2.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-
-            {REVIEWS.map((r, i) => (
-              <Bubble
-                key={r.text}
-                r={r}
-                delay={T.bubble(i)}
-                className="hs-abs"
-                style={{ left: `${BUBBLE_LEFT}%`, top: `${BUBBLE_TOPS[i]}%`, width: `${BUBBLE_W}%`, height: `${BUBBLE_H}%` }}
-              />
-            ))}
-            <ThemeCard delay={T.theme} className="hs-abs" style={box(THEME)} />
-            <RecoCard delay={T.reco} className="hs-abs" style={box(RECO)} />
-          </motion.div>
+      {/* Barre de fenêtre sobre */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b pb-3.5" style={{ borderColor: LINE }}>
+        <div className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
+          <span className="ml-2 font-mono text-[11px] font-medium" style={{ color: MUTED }}>
+            tryqualio.pro · Vue d’ensemble
+          </span>
         </div>
+        <span
+          className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+          style={{ background: ACCENT_SOFT, color: ACCENT_INK }}
+        >
+          Collecter · Afficher · Corriger
+        </span>
       </div>
 
-      {/* ───── Petit écran : version verticale, mêmes éléments en plus compact ───── */}
-      <div className="hs-mobile" aria-hidden="true" style={{ borderColor: LINE }}>
-        <div className="hs-stack">
-          {REVIEWS.slice(0, 3).map((r, i) => (
-            <Bubble key={r.text} r={r} delay={0.15 + i * 0.3} className="hs-rel" />
-          ))}
-        </div>
-        <div className="hs-a hs-grow hs-vline" style={vars(1.1, 0.4)} />
-        <ThemeCard delay={1.4} className="hs-rel" />
-        <div className="hs-a hs-grow hs-vline" style={vars(2.3, 0.4)} />
-        <RecoCard delay={2.6} className="hs-rel" />
+      <div className="grid items-stretch gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:gap-2">
+        {/* 1. COLLECTER */}
+        <motion.section
+          {...anim(0.05)}
+          className="flex flex-col justify-between rounded-xl border bg-white p-4 sm:p-5"
+          style={{ borderColor: LINE }}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>
+                1. Collecter
+              </span>
+              <QrCode size={14} style={{ color: MUTED }} aria-hidden="true" />
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {['Lien /avis', 'QR code', 'Widget', 'App Store · CSV'].map((src) => (
+                <span
+                  key={src}
+                  className="rounded-md border px-2 py-0.5 text-[11px] font-medium"
+                  style={{ borderColor: LINE, background: SOFT, color: INK }}
+                >
+                  {src}
+                </span>
+              ))}
+            </div>
+
+            <div className="mt-4 space-y-2.5">
+              <motion.div
+                {...anim(0.28, 10)}
+                className="rounded-lg border p-3"
+                style={{ borderColor: '#bbf7d0', background: '#f0fdf4' }}
+              >
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-semibold text-emerald-700">★★★★★ 5/5</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-emerald-800">
+                    <Check size={11} strokeWidth={2.5} /> Accord site
+                  </span>
+                </div>
+                <p className="mt-1 text-xs font-medium" style={{ color: INK }}>
+                  « Super rapide ! Mise en place en 2 min. »
+                </p>
+              </motion.div>
+
+              <motion.div
+                {...anim(0.48, 10)}
+                className="rounded-lg border p-3"
+                style={{ borderColor: '#f8c9ad', background: '#fffaf6' }}
+              >
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-semibold" style={{ color: ACCENT_INK }}>★★☆☆☆ 2/5</span>
+                  <span style={{ color: MUTED }}>Privé</span>
+                </div>
+                <p className="mt-1 text-xs font-medium" style={{ color: INK }}>
+                  « Où sont mes factures ? Introuvables. »
+                </p>
+              </motion.div>
+            </div>
+          </div>
+        </motion.section>
+
+        <StepConnector delay={0.75} active={active} reduce={reduce} />
+
+        {/* 2. AFFICHER */}
+        <motion.section
+          {...anim(0.85)}
+          className="flex flex-col justify-between rounded-xl border bg-white p-4 sm:p-5"
+          style={{ borderColor: LINE }}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>
+                2. Afficher sur votre site
+              </span>
+              <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold" style={{ background: SOFT, color: MUTED }}>
+                Badge + Mur
+              </span>
+            </div>
+
+            {/* Badge note réelle */}
+            <div
+              className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl border bg-white px-3 py-2 text-xs shadow-sm"
+              style={{ borderColor: LINE, color: INK }}
+            >
+              <span style={{ color: ACCENT_INK }}>★★★★★</span>
+              <CountScore active={active} reduce={reduce} />
+            </div>
+
+            {/* Carte du mur */}
+            <motion.div
+              {...anim(1.15, 10)}
+              className="mt-3 rounded-xl border p-3.5"
+              style={{ borderColor: LINE, background: '#fbfbfb' }}
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="font-semibold" style={{ color: ACCENT_INK }}>★★★★★</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                  <Check size={10} strokeWidth={2.5} /> Accord vérifié
+                </span>
+              </div>
+              <p className="mt-2 text-xs font-medium leading-relaxed" style={{ color: INK }}>
+                « Super rapide ! Mise en place en 2 min. »
+              </p>
+              <p className="mt-2 text-[11px] font-semibold" style={{ color: MUTED }}>
+                Camille R.
+              </p>
+            </motion.div>
+          </div>
+
+          <p className="mt-3 text-[11px]" style={{ color: MUTED }}>
+            Seuls les avis approuvés sont affichés.
+          </p>
+        </motion.section>
+
+        <StepConnector delay={1.55} active={active} reduce={reduce} />
+
+        {/* 3. CORRIGER AVEC L'IA */}
+        <motion.section
+          {...anim(1.65)}
+          className="flex flex-col justify-between rounded-xl border bg-white p-4 sm:p-5"
+          style={{ borderColor: '#f8c9ad' }}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: ACCENT_INK }}>
+                <Sparkles size={12} aria-hidden="true" />
+                3. Corriger avec l’IA
+              </span>
+              <span className="rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold" style={{ background: ACCENT_SOFT, color: ACCENT_INK }}>
+                14 avis cités
+              </span>
+            </div>
+
+            <div className="mt-3.5 rounded-lg border p-3" style={{ borderColor: LINE, background: '#fffaf6' }}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ color: MUTED }}>
+                Priorité n° 1 · Facturation
+              </p>
+              <p className="mt-1 text-xs font-semibold leading-snug" style={{ color: INK }}>
+                Rendre les factures visibles dès le menu du compte.
+              </p>
+            </div>
+
+            <motion.div
+              {...anim(1.95, 8)}
+              className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs"
+              style={{ borderColor: LINE, background: SOFT }}
+            >
+              <span className="font-medium" style={{ color: INK }}>Réponse au 2/5</span>
+              <span className="inline-flex items-center gap-1 font-semibold" style={{ color: ACCENT_INK }}>
+                <Check size={12} strokeWidth={2.5} /> Réponse IA prête
+              </span>
+            </motion.div>
+          </div>
+
+          <motion.div
+            {...anim(2.2, 8)}
+            className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-900"
+          >
+            <span className="inline-flex items-center gap-1">
+              <TrendingDown size={13} aria-hidden="true" /> −60 % de plaintes
+            </span>
+            <span className="font-mono tabular-nums">★ 3,1 → 4,4</span>
+          </motion.div>
+        </motion.section>
       </div>
     </div>
   )

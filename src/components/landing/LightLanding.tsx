@@ -11,7 +11,7 @@ import { DecisionAnimation } from './StepDemos'
 import { WeeklyScreen } from './WeeklyScreen'
 import { PricingCards } from '@/components/billing/PricingCards'
 import { WidgetLiveDemo } from './WidgetLiveDemo'
-import { HeroVideo } from './HeroVideo'
+import { HeroScene } from './HeroScene'
 import { HeroFloaters, HeroFrame, HeroHeadline } from './HeroMotion'
 import { LiveMiniAudit } from './LiveMiniAudit'
 import { CycleSection } from './CycleSection'
@@ -108,10 +108,10 @@ export function LightLanding() {
               <path d="M32 2C24 4 12 8 3 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               <path d="M4 12l-1 7 7-1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            Qualio en moins d’une minute
+            Comment Qualio fonctionne en un coup d’œil
           </p>
           <HeroFrame>
-            <HeroVideo />
+            <HeroScene />
           </HeroFrame>
         </div>
       </section>
