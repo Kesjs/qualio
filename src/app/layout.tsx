@@ -7,15 +7,23 @@ const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains-mono" });
 
 const siteUrl = "https://tryqualio.pro";
-const siteTitle = "Qualio — Sachez quoi corriger en premier à partir de vos vrais avis";
+const siteTitle = "Qualio — Logiciel d’avis clients : collecter, afficher sur site & analyser par IA";
 const siteDescription =
-  "Importez vos avis existants (App Store, CSV, avis collés) ou collectez-les en continu avec notre widget. Qualio extrait vos priorités produit avec les citations à l’appui.";
+  "Récoltez vos avis clients (lien, QR code, widget), affichez votre vraie note et vos meilleurs avis sur votre site, et laissez l’IA extraire vos priorités et rédiger vos réponses. Gratuit pour démarrer, 19 €/mois en Pro.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: siteTitle, template: "%s" },
   description: siteDescription,
-  keywords: ["avis clients", "analyse d'avis", "feedback clients", "synthèse IA", "recommandations produit"],
+  keywords: [
+    "logiciel avis clients",
+    "widget avis clients",
+    "afficher avis clients site",
+    "analyse avis clients IA",
+    "alternative Trustpilot PME",
+    "analyser avis App Store",
+    "lien avis clients QR code",
+  ],
   alternates: { canonical: "/" },
   applicationName: "Qualio",
   icons: {

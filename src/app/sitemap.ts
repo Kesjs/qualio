@@ -3,20 +3,23 @@ import type { MetadataRoute } from "next";
 const siteUrl = "https://tryqualio.pro";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const publicRoutes = [
-    "",
-    "/produit",
-    "/pricing",
-    "/exemple",
-    "/contact",
-    "/mentions-legales",
-    "/confidentialite",
-    "/conditions",
+  const routes: Array<{ path: string; changeFrequency: "weekly" | "monthly"; priority: number }> = [
+    { path: "", changeFrequency: "weekly", priority: 1 },
+    { path: "/produit", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/pricing", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/vs-trustpilot", changeFrequency: "monthly", priority: 0.85 },
+    { path: "/afficher-avis-site", changeFrequency: "monthly", priority: 0.85 },
+    { path: "/analyser-avis-app-store", changeFrequency: "monthly", priority: 0.85 },
+    { path: "/exemple", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
+    { path: "/mentions-legales", changeFrequency: "monthly", priority: 0.3 },
+    { path: "/confidentialite", changeFrequency: "monthly", priority: 0.3 },
+    { path: "/conditions", changeFrequency: "monthly", priority: 0.3 },
   ];
 
-  return publicRoutes.map((route) => ({
-    url: `${siteUrl}${route}`,
-    changeFrequency: route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1 : 0.7,
+  return routes.map((route) => ({
+    url: `${siteUrl}${route.path}`,
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
   }));
 }

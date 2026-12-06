@@ -6,8 +6,9 @@ import { AudienceCards, ComparisonTable, FinalCta } from '@/components/landing/s
 import { StepsFull } from '@/components/landing/StepsFull'
 
 export const metadata: Metadata = {
-  title: 'Produit — Qualio',
-  description: 'Importez vos avis (App Store, CSV, avis collés) ou collectez-les via le widget : Qualio extrait vos priorités produit avec les citations à l’appui.',
+  title: 'Produit — Qualio : collecter, afficher et analyser vos avis clients par IA',
+  description: 'Lien de collecte, QR code, widget sur site, badge & mur d’avis, analyse IA sourcée et réponses prêtes à envoyer : découvrez tout ce que fait Qualio.',
+  alternates: { canonical: '/produit' },
 }
 
 export default function ProduitPage() {

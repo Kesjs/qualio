@@ -142,6 +142,14 @@ function Footer() {
       ],
     },
     {
+      title: 'Ressources',
+      links: [
+        { href: '/vs-trustpilot', label: 'Qualio vs Trustpilot' },
+        { href: '/afficher-avis-site', label: 'Afficher vos avis sur site' },
+        { href: '/analyser-avis-app-store', label: 'Analyser App Store & Google' },
+      ],
+    },
+    {
       title: 'Aide et légal',
       links: [
         { href: '/contact', label: 'Contact' },
@@ -153,7 +161,7 @@ function Footer() {
   ]
   return (
     <footer className="border-t" style={{ borderColor: LINE }}>
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label="Qualio, accueil" className={`inline-flex items-center gap-2.5 ${FOCUS}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

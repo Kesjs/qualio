@@ -6,8 +6,9 @@ import { WeeklyLegend, WeeklyScreen } from '@/components/landing/WeeklyScreen'
 import { FinalCta } from '@/components/landing/sections'
 
 export const metadata: Metadata = {
-  title: 'Exemple — Qualio',
-  description: 'Voici ce que vous voyez chaque semaine : une recommandation, les avis qui la prouvent, et votre décision.',
+  title: 'Exemple — Qualio : à quoi ressemble votre synthèse hebdomadaire',
+  description: 'Découvrez l’écran « Cette semaine » de Qualio : une priorité claire, les vrais avis clients à l’appui et vos décisions suivies dans le temps.',
+  alternates: { canonical: '/exemple' },
 }
 
 export default function ExemplePage() {
