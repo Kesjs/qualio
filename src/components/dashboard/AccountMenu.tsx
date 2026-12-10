@@ -26,6 +26,8 @@ export function AccountMenu() {
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-gray-200/80 bg-white p-1.5 shadow-lg dark:border-white/[0.08] dark:bg-[#111216]">
           <div className="mb-1 border-b border-gray-100 px-3 py-2 dark:border-white/[0.06]"><p className="truncate text-xs font-medium text-gray-900 dark:text-white">{email || 'Utilisateur'}</p></div>
+          <Link href="/tester" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 rounded-md px-3 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-white/[0.04] dark:hover:text-white">Espace testeur</Link>
+          <Link href="/dashboard/feedback-produit" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 rounded-md px-3 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-white/[0.04] dark:hover:text-white">Améliorer Qualio</Link>
           <Link href="/dashboard/settings" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 rounded-md px-3 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-white/[0.04] dark:hover:text-white"><Cog6ToothIcon className="h-4 w-4" /> Réglages</Link>
           <button type="button" onClick={() => { setOpen(false); setConfirmLogout(true) }} className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"><ArrowRightOnRectangleIcon className="h-4 w-4" /> Déconnexion</button>
         </div>

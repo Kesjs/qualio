@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Building2, LayoutDashboard, ListChecks, Mail, MessageSquare, Users, Eye } from 'lucide-react'
+import { Building2, ClipboardCheck, LayoutDashboard, ListChecks, Mail, MessageSquare, Users, Eye } from 'lucide-react'
 import { FOCUS } from '@/components/admin/ui'
 
 const ITEMS = [
@@ -10,6 +10,7 @@ const ITEMS = [
   { href: '/admin/actions', label: 'Actions prioritaires', short: 'Actions', Icon: ListChecks },
   { href: '/admin/feedback', label: 'Retours produit', short: 'Retours', Icon: MessageSquare },
   { href: '/admin/users', label: 'Utilisateurs', short: 'Utilisateurs', Icon: Users },
+  { href: '/admin/campaigns', label: 'Campagnes de test', short: 'Tests', Icon: ClipboardCheck },
   { href: '/admin/emails', label: 'Emails & relances', short: 'Emails', Icon: Mail },
 ] as const
 

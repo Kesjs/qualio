@@ -278,7 +278,7 @@ export function ProblemSection() {
       <Reveal variant="unveil">
         <div className={`grid gap-12 p-8 sm:p-14 lg:grid-cols-[1fr_1.15fr] lg:gap-16 ${R_CARD}`} style={{ background: DARK, color: '#fff' }}>
           <div>
-            <h2 className={H2}>Les <UnderlineWord>avis</UnderlineWord> s’accumulent. Les décisions, elles, attendent.</h2>
+            <h2 className={H2}>On <UnderlineWord>lance</UnderlineWord>. Et personne ne dit où ça bloque.</h2>
           </div>
           <ul>
             {PROBLEMS.map(([t, d], i) => (

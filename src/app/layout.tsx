@@ -7,9 +7,9 @@ const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains-mono" });
 
 const siteUrl = "https://tryqualio.pro";
-const siteTitle = "Qualio — Logiciel d’avis clients : collecter, afficher sur site & analyser par IA";
+const siteTitle = "Qualio — Testez votre SaaS avant le lancement, puis pilotez vos avis clients";
 const siteDescription =
-  "Récoltez vos avis clients (lien, QR code, widget), affichez votre vraie note et vos meilleurs avis sur votre site, et laissez l’IA extraire vos priorités et rédiger vos réponses. Gratuit pour démarrer, 19 €/mois en Pro.";
+  "Faites tester votre SaaS par de vrais testeurs avant de le lancer, recevez des rapports précis et gardez ceux qui l’adorent comme premiers utilisateurs. Après le lancement, collectez vos avis et laissez l’IA extraire vos priorités. Gratuit pour démarrer.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

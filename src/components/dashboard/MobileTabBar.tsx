@@ -9,7 +9,7 @@ export function MobileTabBar() {
   const pathname = usePathname()
   return (
     <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gray-200/80 bg-white pb-[env(safe-area-inset-bottom)] dark:border-white/[0.08] dark:bg-[#0B0C0E] md:hidden">
-      {NAV_ITEMS.map((item) => {
+      {NAV_ITEMS.filter((item) => !item.desktopOnly).map((item) => {
         const active = isNavActive(pathname, item)
         const Icon = item.icon
         return (

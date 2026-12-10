@@ -86,8 +86,14 @@ export function PricingCards() {
   const agency = BILLING_PLANS.agency
   const annual = interval === 'year'
   const [comparisonOpen, setComparisonOpen] = useState(false)
+  const planRow = (label: string, pick: (testing: { activeCampaigns: number; testersPerCampaign: number; gradeTargeting: boolean; aiValidationReport: boolean; leadsExport: boolean }) => string) => [label, pick(BILLING_PLANS.free.testing), pick(BILLING_PLANS.pro.testing), pick(BILLING_PLANS.agency.testing)] as const
   const comparisonRows = [
     ['Projets actifs', '1', '5', '15'],
+    planRow('Campagnes de test en ligne', (t) => String(t.activeCampaigns)),
+    planRow('Testeurs par campagne', (t) => String(t.testersPerCampaign)),
+    planRow('Ciblage des testeurs par grade', (t) => (t.gradeTargeting ? 'Oui' : '—')),
+    planRow('Rapport de validation rédigé par l’IA', (t) => (t.aiValidationReport ? 'Oui' : 'Chiffres seulement')),
+    planRow('Testeurs intéressés : noms, e-mails, export CSV', (t) => (t.leadsExport ? 'Oui' : 'Nombre seulement')),
     ['Avis analysés par projet', '50', '2 000 + 200 de marge', '10 000 + 1 000 de marge'],
     ['Synthèses manuelles', '2 par mois', '1 par jour', '1 par jour'],
     ['Synthèse automatique', '—', 'Chaque semaine', 'Chaque semaine'],

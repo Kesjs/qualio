@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 
 // Routes protégées — redirige vers /login si non authentifié
-const PROTECTED_PREFIXES = ['/dashboard', '/onboarding', '/admin']
+const PROTECTED_PREFIXES = ['/dashboard', '/onboarding', '/admin', '/tester']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -68,6 +68,18 @@ export async function proxy(request: NextRequest) {
       const onboardingUrl = request.nextUrl.clone()
       onboardingUrl.pathname = '/onboarding'
       return NextResponse.redirect(onboardingUrl)
+    }
+  }
+
+  // Espace testeur : pas de projet SaaS requis, mais un profil testeur (onboarding dédié).
+  if (pathname.startsWith('/tester') && !pathname.startsWith('/tester/onboarding')) {
+    const { data: tester } = await supabase.from('tester_profiles').select('user_id').eq('user_id', user.id).maybeSingle()
+    if (!tester) {
+      const testerOnboarding = request.nextUrl.clone()
+      testerOnboarding.pathname = '/tester/onboarding'
+      testerOnboarding.search = ''
+      testerOnboarding.searchParams.set('next', pathname + request.nextUrl.search)
+      return NextResponse.redirect(testerOnboarding)
     }
   }
 

@@ -12,7 +12,7 @@ const softwareJsonLd = {
   url: 'https://tryqualio.pro',
   inLanguage: 'fr',
   description:
-    'Logiciel de gestion et d’analyse d’avis clients : collecte par lien, QR code ou widget, affichage de la note moyenne et du mur d’avis sur site, priorités hebdomadaires et réponses rédigées par IA.',
+    'Plateforme de campagnes de test pour SaaS : de vrais testeurs essaient vos parcours avant le lancement, des rapports structurés indiquent quoi corriger, puis la collecte et l’analyse des avis clients prennent le relais.',
   offers: [
     {
       '@type': 'Offer',

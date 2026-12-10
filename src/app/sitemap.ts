@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/vs-trustpilot", changeFrequency: "monthly", priority: 0.85 },
     { path: "/afficher-avis-site", changeFrequency: "monthly", priority: 0.85 },
     { path: "/analyser-avis-app-store", changeFrequency: "monthly", priority: 0.85 },
+    { path: "/testeurs", changeFrequency: "monthly", priority: 0.8 },
     { path: "/exemple", changeFrequency: "monthly", priority: 0.7 },
     { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
     { path: "/mentions-legales", changeFrequency: "monthly", priority: 0.3 },

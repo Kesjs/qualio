@@ -5,9 +5,9 @@ import type { CSSProperties, ReactNode } from 'react'
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 
 /*
- * Moment signature du hero : « Sachez quoi corriger en premier » → « à partir de vos vrais avis »
+ * Moment signature du hero : « Faites tester votre SaaS avant de le lancer » → « Gardez ceux qui l’adorent »
  *  - Le titre arrive mot par mot (CSS pur, visible dès le premier rendu, sans dépendre de React).
- *  - Des fragments d'avis entrent dispersés autour du titre puis se resserrent (grand écran seulement).
+ *  - Des fragments de retours de testeurs entrent dispersés autour du titre puis se resserrent (grand écran seulement).
  *  - La maquette sous le titre se redresse au défilement.
  *  - « Réduire les animations » : état final immédiat (voir globals.css).
  */
@@ -30,7 +30,7 @@ function Words({ text, start }: { text: string; start: number }) {
 }
 
 export function HeroHeadline() {
-  const first = 'Sachez quoi corriger en premier'
+  const first = 'Faites tester votre SaaS avant de le lancer'
   const secondStart = 0.1 + first.split(' ').length * WORD_STEP + 0.12
   const markDelay = secondStart + 0.2
   return (
@@ -38,7 +38,7 @@ export function HeroHeadline() {
       <span className="block"><Words text={first} start={0.1} /></span>
       <span className="mt-2 block text-[#c2410c]">
         <span className="lp-mark" style={{ '--d': `${markDelay}s` } as Vars}>
-          <Words text="à partir de vos vrais avis" start={secondStart} />
+          <Words text="Gardez ceux qui l’adorent" start={secondStart} />
           <span className="lp-mark-dot" aria-hidden="true" style={{ '--d': `${markDelay + 0.85}s` } as Vars} />
         </span>
       </span>
@@ -48,10 +48,10 @@ export function HeroHeadline() {
 
 /** Fragments d'avis : positions en % du bloc hero, point de départ (dispersion) en px. */
 const FRAGMENTS = [
-  { text: '« Où sont mes factures ? »', left: '1%', top: '14%', fx: '-90px', fy: '-40px', r: '-6deg', c: '#ee6018', d: 0.35, f: 0 },
-  { text: '« Crash au paiement sur iOS »', left: '3%', top: '62%', fx: '-110px', fy: '60px', r: '5deg', c: '#8a9a82', d: 0.55, f: 1.6 },
-  { text: '« Livraison en retard sans suivi »', right: '1%', top: '18%', fx: '100px', fy: '-50px', r: '6deg', c: '#ee6018', d: 0.45, f: 0.8 },
-  { text: '« Impossible d’exporter en CSV »', right: '4%', top: '66%', fx: '120px', fy: '50px', r: '-4deg', c: '#8a9a82', d: 0.65, f: 2.4 },
+  { text: '« Impossible de m’inscrire sur iPhone »', left: '1%', top: '14%', fx: '-90px', fy: '-40px', r: '-6deg', c: '#ee6018', d: 0.35, f: 0 },
+  { text: '« Le PDF de la facture est vide »', left: '3%', top: '62%', fx: '-110px', fy: '60px', r: '5deg', c: '#8a9a82', d: 0.55, f: 1.6 },
+  { text: '« Super outil, je veux un essai ! »', right: '1%', top: '18%', fx: '100px', fy: '-50px', r: '6deg', c: '#ee6018', d: 0.45, f: 0.8 },
+  { text: '« Je ne trouve pas le bouton Exporter »', right: '4%', top: '66%', fx: '120px', fy: '50px', r: '-4deg', c: '#8a9a82', d: 0.65, f: 2.4 },
 ] as const
 
 export function HeroFloaters() {

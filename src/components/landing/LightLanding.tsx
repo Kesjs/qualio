@@ -3,18 +3,16 @@
 import { useState, useEffect } from 'react'
 import { ArrowRight, Check, Quote } from 'lucide-react'
 import { ACCENT, ACCENT_INK, ACCENT_SOFT, H2, INK, LINE, MUTED, R_CARD, SIGNUP } from './tokens'
-import { REASSURANCE, STEPS, TESTIMONIALS } from './content'
-import { Eyebrow, MoreLink, PrimaryButton, Reveal, SecondaryButton, Section, UnderlineWord } from './primitives'
+import { REASSURANCE, TESTIMONIALS } from './content'
+import { Eyebrow, PrimaryButton, Reveal, SecondaryButton, Section } from './primitives'
 import { SiteShell } from './SiteShell'
-import { AudienceCards, BetaBand, ComparisonTable, DecisionLoopSection, FaqSection, FinalCta, ProblemSection, ReportsSection, TrendSection } from './sections'
-import { DecisionAnimation } from './StepDemos'
-import { WeeklyScreen } from './WeeklyScreen'
+import { BetaBand, DecisionLoopSection, FaqSection, FinalCta, ProblemSection } from './sections'
 import { PricingCards } from '@/components/billing/PricingCards'
 import { WidgetLiveDemo } from './WidgetLiveDemo'
-import { HeroScene } from './HeroScene'
+import { TestHeroScene } from './TestHeroScene'
 import { HeroFloaters, HeroFrame, HeroHeadline } from './HeroMotion'
 import { LiveMiniAudit } from './LiveMiniAudit'
-import { CycleSection } from './CycleSection'
+import { AfterLaunchIntro, InviteSection, LeadsSection, SampleReportSection, TestFlowSection, TesterBand } from './TestingSections'
 
 /**
  * Landing (`/`) : le hero est adapté au texte actuel tout en conservant la mise en page
@@ -62,42 +60,35 @@ export function LightLanding() {
           <HeroFloaters />
           <div className="w-full">
             <div className="hs-rise-now mb-5 flex justify-center" style={{ ['--d' as string]: '0.05s' }}>
-              <Eyebrow>Analyse d’avis clients &amp; retours produit</Eyebrow>
+              <Eyebrow>Tests avant lancement &amp; retours produit</Eyebrow>
             </div>
             <HeroHeadline />
             <p className="hs-rise-now mx-auto mt-7 max-w-2xl text-base leading-relaxed sm:text-lg" style={{ color: MUTED, ['--d' as string]: '0.75s' }}>
-              Récoltez vos avis (lien, QR code, widget) ou importez l’existant (App Store, CSV, avis collés). Affichez les meilleurs sur votre site pour convertir plus, et laissez l’IA extraire vos priorités et rédiger vos réponses.
-            </p>
+              De vrais testeurs essaient vos parcours, vous disent exactement où ça bloque, et ceux que votre produit intéresse peuvent devenir vos premiers utilisateurs. Après le lancement, Qualio suit vos avis.</p>
             <div className="hs-rise-now mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ ['--d' as string]: '0.9s' }}>
-              <PrimaryButton href={SIGNUP}>Analyser mes avis gratuitement</PrimaryButton>
-              <SecondaryButton href="#mini-audit">Tester sur mes avis en direct</SecondaryButton>
+              <PrimaryButton href={SIGNUP}>Lancer une campagne de test</PrimaryButton>
+              <SecondaryButton href="/testeurs">Devenir testeur</SecondaryButton>
             </div>
             <p className="hs-rise-now mt-4 flex flex-wrap items-center justify-center gap-1.5 text-xs font-medium" style={{ color: MUTED, ['--d' as string]: '1s' }}>
               <Check size={14} className="text-emerald-600" aria-hidden="true" />
               <span>Sans carte bancaire</span>
               <span aria-hidden="true">·</span>
-              <span>50 avis offerts</span>
+              <span>1 campagne gratuite</span>
               <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => setDemoOpen(true)}
-                className="font-semibold underline underline-offset-2 hover:text-[#0b0b0c]"
-              >
-                Essayer le widget sur un site
-              </button>
+              <a href="#exemple-rapport" className="font-semibold underline underline-offset-2 hover:text-[#0b0b0c]">Voir un exemple de rapport</a>
             </p>
             <div className="hs-rise-now mx-auto mt-7 grid max-w-3xl gap-2.5 text-left sm:grid-cols-3" style={{ ['--d' as string]: '1.1s' }}>
               <div className="rounded-xl border bg-white px-4 py-3" style={{ borderColor: LINE }}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>1. Collecter</p>
-                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Lien, QR code, widget, App Store, CSV</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>1. Tester</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Vos testeurs ou ceux de Qualio</p>
               </div>
               <div className="rounded-xl border bg-white px-4 py-3" style={{ borderColor: LINE }}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>2. Afficher</p>
-                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Badge de note &amp; mur d’avis sur votre site</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: MUTED }}>2. Corriger</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Rapports précis &amp; priorités</p>
               </div>
               <div className="rounded-xl border px-4 py-3" style={{ borderColor: '#f8c9ad', background: ACCENT_SOFT }}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: ACCENT_INK }}>3. Corriger</p>
-                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Priorités sourcées, réponses IA &amp; suivi</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: ACCENT_INK }}>3. Convertir</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed" style={{ color: INK }}>Testeurs → premiers utilisateurs</p>
               </div>
             </div>
           </div>
@@ -111,7 +102,7 @@ export function LightLanding() {
             Comment Qualio fonctionne en un coup d’œil
           </p>
           <HeroFrame>
-            <HeroScene />
+            <TestHeroScene />
           </HeroFrame>
         </div>
       </section>
@@ -128,65 +119,25 @@ export function LightLanding() {
         </ul>
       </section>
 
-      {/* 2a. Mini-audit gratuit en direct (preuve immédiate sur App Store ou avis collés) */}
-      <LiveMiniAudit />
-
       {/* 3. Le problème */}
       <ProblemSection />
 
-      {/* 4. La boucle produit : collecter, comprendre, décider, suivre */}
+      {/* 4. Comment ça marche : décrire, tester, corriger */}
+      <TestFlowSection />
+
+      {/* 5. Ce que vous recevez : rapport de validation (données fictives, annoncées) */}
+      <SampleReportSection />
+
+      {/* 6. Testeurs → premiers utilisateurs, avec leur accord */}
+      <LeadsSection />
+
+      {/* 7. Vos testeurs ou ceux de Qualio */}
+      <InviteSection />
+
+      {/* 8. Après le lancement : le même outil prend le relais */}
+      <AfterLaunchIntro />
+      <LiveMiniAudit />
       <DecisionLoopSection />
-
-      {/* 4a. Le cycle : un avis bien traité, c'est un client qui reste */}
-      <CycleSection />
-
-      {/* 5. Comment ça marche : aperçu (version complète sur /produit) */}
-      <Section id="produit" tone="soft">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <Reveal>
-            <h2 className={H2}>De vos avis à la prochaine action, en quatre étapes.</h2>
-            <p className="mt-5 text-base leading-relaxed" style={{ color: MUTED }}>
-              Importez, collectez, repérez ce qui revient, puis décidez. Chaque conseil renvoie aux avis qui le justifient.
-            </p>
-            <ol className="mt-8 space-y-3">
-              {STEPS.map((s) => (
-                <li key={s.n} className="flex gap-3 text-[15px]">
-                  <span className="font-semibold" style={{ color: ACCENT_INK }}>{s.n}</span>
-                  <span style={{ color: INK }}>{s.tag}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8"><MoreLink href="/produit">En savoir plus</MoreLink></div>
-          </Reveal>
-          <Reveal delay={0.08} variant="focus">
-            <DecisionAnimation />
-          </Reveal>
-        </div>
-      </Section>
-
-      {/* 5. Ce que vous voyez chaque semaine : aperçu (version complète sur /exemple) */}
-      <Section id="exemple">
-        <Reveal className="mx-auto max-w-3xl text-center">
-          <h2 className={H2}>Ce que vous voyez chaque semaine.</h2>
-          <p className="mt-5 text-base leading-relaxed" style={{ color: MUTED }}>
-            Les nouveaux avis, les thèmes qui montent, les sources qui les expliquent et la prochaine action à examiner.
-          </p>
-        </Reveal>
-        <Reveal delay={0.05} variant="focus" className="mx-auto mt-12 max-w-3xl">
-          <WeeklyScreen full={false} />
-        </Reveal>
-        <Reveal delay={0.1} className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <PrimaryButton href={SIGNUP}>Commencer gratuitement</PrimaryButton>
-          <SecondaryButton onClick={() => setDemoOpen(true)}>Voir la démo</SecondaryButton>
-        </Reveal>
-      </Section>
-
-      {/* 7. Tendances et suivi */}
-      <TrendSection />
-
-      {/* 8. Décision humaine et rapports */}
-      <ReportsSection />
-
       {/* 8b. Preuve sociale sur votre site (badge + mur d'avis) */}
       <Section id="affichage" tone="soft">
         <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
@@ -196,6 +147,7 @@ export function LightLanding() {
             <p className="mt-5 text-base leading-relaxed" style={{ color: MUTED }}>
               En une ligne de code, intégrez votre vraie note moyenne et les avis approuvés par leurs auteurs. Vos visiteurs sont rassurés dès la page d’accueil ou au paiement.
             </p>
+            <div className="mt-6"><SecondaryButton onClick={() => setDemoOpen(true)}>Essayer le widget en direct</SecondaryButton></div>
             <div className="mt-6 flex flex-wrap gap-2 text-xs" style={{ color: MUTED }}>
               {['Badge note moyenne', 'Mur d’avis sélectionnés', 'Accord client vérifié'].map((item) => (
                 <span key={item} className="rounded-md border bg-white px-2.5 py-1" style={{ borderColor: LINE }}>{item}</span>
@@ -231,28 +183,8 @@ export function LightLanding() {
         </div>
       </Section>
 
-      {/* 9. Pourquoi pas un chat IA gratuit ? : aperçu (version complète sur /produit) */}
-      <Section>
-        <Reveal className="mx-auto max-w-3xl text-center">
-          <h2 className={H2}>Pourquoi pas un <UnderlineWord>chat IA gratuit</UnderlineWord> ?</h2>
-          <p className="mt-5 text-base leading-relaxed" style={{ color: MUTED }}>
-            Coller vos avis dans un chat marche une fois. Le suivi d’une semaine à l’autre, c’est ce que Qualio ajoute.
-          </p>
-        </Reveal>
-        <Reveal delay={0.05} className="mx-auto mt-12 max-w-4xl">
-          <ComparisonTable limit={3} />
-        </Reveal>
-        <div className="mt-8 text-center"><MoreLink href="/produit#chat-ia">En savoir plus</MoreLink></div>
-      </Section>
-
-      {/* 7. Pour qui : aperçu (version complète sur /produit) */}
-      <Section tone="soft">
-        <Reveal className="mx-auto mb-14 max-w-3xl text-center">
-          <h2 className={H2}>Pensé pour ceux qui reçoivent des <UnderlineWord>avis</UnderlineWord>.</h2>
-        </Reveal>
-        <AudienceCards compact />
-        <div className="mt-8 text-center"><MoreLink href="/produit#pour-qui">En savoir plus</MoreLink></div>
-      </Section>
+      {/* 9. Appel aux testeurs */}
+      <TesterBand />
 
       {/* 8. Témoignages (seulement avec de vrais retours) ou bande « Bêta ouverte » */}
       {!testimonialsLoaded ? null : testimonials.length > 0 ? (
@@ -296,7 +228,7 @@ export function LightLanding() {
       {/* 9. Tarifs */}
       <Section id="tarifs" tone="soft">
         <Reveal className="mx-auto max-w-3xl text-center">
-          <h2 className={H2}>Commencez gratuitement. Payez quand vos avis deviennent un rythme.</h2>
+          <h2 className={H2}>Commencez gratuitement. Payez quand vos campagnes s’enchaînent.</h2>
         </Reveal>
         <PricingCards />
       </Section>
@@ -305,7 +237,7 @@ export function LightLanding() {
       <FaqSection />
 
       {/* 11. Appel final */}
-      <FinalCta />
+      <FinalCta title="Lancez votre produit en sachant ce qui marche." text="Décrivez vos parcours, invitez vos testeurs, recevez des rapports précis. Gratuit pour commencer." />
 
       {/* 12. Démo interactive du widget */}
       <WidgetLiveDemo isOpen={demoOpen} onClose={() => setDemoOpen(false)} />

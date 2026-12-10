@@ -14,6 +14,7 @@ import { PublicTracking } from './PublicTracking'
 const NAV_LINKS = [
   { href: '/produit', label: 'Produit' },
   { href: '/exemple', label: 'Exemple' },
+  { href: '/testeurs', label: 'Testeurs' },
   { href: '/pricing', label: 'Tarifs' },
 ] as const
 
@@ -137,6 +138,7 @@ function Footer() {
       links: [
         { href: '/produit', label: 'Produit' },
         { href: '/exemple', label: 'Exemple' },
+        { href: '/testeurs', label: 'Devenir testeur' },
         { href: '/pricing', label: 'Tarifs' },
         { href: '/#faq', label: 'Questions fréquentes' },
       ],

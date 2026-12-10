@@ -18,8 +18,9 @@ export const BILLING_PLANS = {
     showcaseMax: 3,
     hideShowcaseBranding: false,
     replyMonthlyLimit: 10,
+    testing: { activeCampaigns: 1, testersPerCampaign: 5, gradeTargeting: false, privateCampaigns: false, aiValidationReport: false, leadsExport: false },
     // Texte affiché sur la landing et la page tarifs (doc 4.2). Les limites réellement appliquées sont les champs ci-dessus.
-    features: ['1 projet', '50 avis analysés', '2 synthèses manuelles sur 30 jours', 'Lien de collecte, QR code, widget & CSV', 'Badge de note + mur de 3 avis sur votre site', '10 réponses IA par mois', 'Partage de tâches : copie, e-mail, CSV'],
+    features: ['1 projet', '50 avis analysés', '2 synthèses manuelles sur 30 jours', 'Lien de collecte, QR code, widget & CSV', 'Badge de note + mur de 3 avis sur votre site', '10 réponses IA par mois', 'Partage de tâches : copie, e-mail, CSV', '1 campagne de test (5 testeurs max)'],
   },
   pro: {
     label: 'Pro',
@@ -38,7 +39,8 @@ export const BILLING_PLANS = {
     showcaseMax: 12,
     hideShowcaseBranding: true,
     replyMonthlyLimit: 200,
-    features: ['5 projets', '2 000 avis par projet + 200 de marge de continuité', 'Synthèse automatique chaque semaine', 'Badge de note + mur jusqu’à 12 avis (sans mention Qualio)', '200 réponses IA par mois', 'Email du lundi & historique des décisions', 'Évolution des avis 14 jours après vos décisions', 'Partage de tâches par lien et PDF'],
+    testing: { activeCampaigns: 5, testersPerCampaign: 30, gradeTargeting: true, privateCampaigns: false, aiValidationReport: true, leadsExport: true },
+    features: ['5 projets', '2 000 avis par projet + 200 de marge de continuité', 'Synthèse automatique chaque semaine', 'Badge de note + mur jusqu’à 12 avis (sans mention Qualio)', '200 réponses IA par mois', 'Email du lundi & historique des décisions', 'Évolution des avis 14 jours après vos décisions', 'Partage de tâches par lien et PDF', '5 campagnes de test (30 testeurs) avec ciblage par grade', 'Rapport de validation IA et testeurs intéressés'],
   },
   agency: {
     label: 'Agence',
@@ -57,6 +59,7 @@ export const BILLING_PLANS = {
     showcaseMax: 12,
     hideShowcaseBranding: true,
     replyMonthlyLimit: 500,
+    testing: { activeCampaigns: 20, testersPerCampaign: 100, gradeTargeting: true, privateCampaigns: true, aiValidationReport: true, leadsExport: true },
     features: [
       '15 projets clients',
       '10 000 avis par projet + 1 000 de marge de continuité',
@@ -66,6 +69,7 @@ export const BILLING_PLANS = {
       '500 réponses IA par mois',
       'Widget & lien de collecte sur 15 sites',
       'Rapport client partageable par lien & export CSV',
+      '20 campagnes de test et ciblage des testeurs Élite',
       'Support prioritaire',
     ],
   },
